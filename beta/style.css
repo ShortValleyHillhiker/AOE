@@ -1,0 +1,648 @@
+/* ==========================================================================
+   1. Fonts & Custom Properties
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src:
+    url('Inter/Inter-Variable-latin.woff2') format('woff2'),
+    url('Inter/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Registered so CSS transitions/animations interpolate smoothly rather than flipping */
+@property --cue {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --fade-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 80lvh;
+}
+
+@property --bottom-fade-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 40lvh;
+}
+
+html {
+  /* Colors */
+  --c-bg: #ffffff;
+  --c-fg-100: #161513;
+  --hero-bg: #1c1c1c;
+  --canvas-dot: #f4f4f4;
+  --line-color: rgba(0, 0, 0, 0.08);
+
+  /* Layout & Fluid Spacing */
+  --overlap: 40lvh;
+  --bp-min: 724px;
+  --bp-max: 1080px;
+  --space: clamp(0.5rem, 2vw, 1rem);
+  --progress: clamp(0, tan(atan2(100vw - var(--bp-min), var(--bp-max) - var(--bp-min))), 1);
+  --full: calc(var(--progress) * 3rem);
+  --content: minmax(0, 1fr);
+
+  /* Motion & Reveal */
+  --reveal-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --reveal-timing: 700ms;
+  --reveal-shift: 1.25rem;
+  --reveal-step: 55ms;
+  --reveal-max-steps: 4;
+
+  background-color: var(--hero-bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    interpolate-size: allow-keywords;
+  }
+}
+
+/* ==========================================================================
+   2. Base & Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  min-block-size: 100svh;
+  background-color: transparent;
+  color: var(--c-fg-100);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.45;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+small {
+  overflow-wrap: break-word;
+}
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. Page Grid & Structural Regions
+   ========================================================================== */
+
+header,
+main,
+.site-footer {
+  display: grid;
+  grid-template-columns:
+    [full-start] var(--full)
+    [space-start] var(--space)
+    [content-start] var(--content) [content-end]
+    var(--space) [space-end]
+    var(--full) [full-end];
+}
+
+main > *,
+.site-footer > * {
+  grid-column: content;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  background-color: var(--c-bg);
+  border-block-end: 1px solid var(--line-color);
+}
+
+main > .space {
+  grid-column: space;
+}
+
+main > .full,
+main > .intro {
+  grid-column: full;
+}
+
+section {
+  min-block-size: 250px;
+}
+
+.site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+  min-block-size: 45svh;
+  padding-block: clamp(3rem, 8vh, 6rem);
+  color: #fff;
+}
+
+/* ==========================================================================
+   4. Header & Navigation
+   ========================================================================== */
+
+header {
+  --chip: 2.5rem;
+  --chip-pad: 0.9rem;
+
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 10;
+  padding-block: clamp(1rem, 2.5vh, 1.5rem);
+  pointer-events: none;
+}
+
+header > * {
+  grid-column: content;
+  grid-row: 1;
+  align-self: center;
+  pointer-events: auto;
+}
+
+header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+header > nav {
+  justify-self: start;
+}
+
+header nav ul {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+header nav ul a,
+.nav-contact,
+.nav-logo a,
+.nav-hamburger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--chip);
+  padding-inline: var(--chip-pad);
+  line-height: 1;
+  white-space: nowrap;
+  background-color: var(--c-bg);
+}
+
+header > .nav-logo {
+  justify-self: center;
+}
+
+header .nav-logo svg {
+  inline-size: 2.1rem;
+}
+
+header > .nav-cta {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  inline-size: var(--chip);
+  padding-inline: 0;
+}
+
+.nav-hamburger span {
+  inline-size: 1.25rem;
+  block-size: 2px;
+  background-color: currentColor;
+  transition:
+    translate 180ms var(--reveal-ease),
+    rotate 180ms var(--reveal-ease);
+}
+
+:root[data-nav] {
+  overflow: hidden;
+}
+
+:root[data-nav] .nav-hamburger span:first-child {
+  translate: 0 3.5px;
+  rotate: 45deg;
+}
+
+:root[data-nav] .nav-hamburger span:last-child {
+  translate: 0 -3.5px;
+  rotate: -45deg;
+}
+
+.nav-details {
+  display: none;
+}
+
+@media (width < 720px) {
+  html {
+    font-size: clamp(14px, 1vw, 18px);
+  }
+
+  header > .nav-logo {
+    justify-self: start;
+  }
+
+  .nav-hamburger {
+    display: inline-flex;
+  }
+
+  header > nav {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    place-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 6rem var(--space) 2rem;
+    background-color: var(--c-bg);
+    visibility: hidden;
+  }
+
+  :root[data-nav] header > nav {
+    visibility: visible;
+  }
+
+  header nav ul {
+    display: grid;
+    gap: 1rem;
+  }
+
+  header nav ul a {
+    display: block;
+    block-size: auto;
+    padding: 0;
+    background: none;
+    font-size: clamp(1rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-details {
+    display: grid;
+    gap: 0.15rem;
+    font-style: normal;
+  }
+
+  .nav-details-label {
+    margin-block-end: 0.35rem;
+    opacity: 0.6;
+  }
+
+  .nav-details a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  :root[data-nav] header nav :is(li, .nav-details) {
+    animation: rise var(--reveal-timing) var(--reveal-ease) backwards;
+    animation-delay: calc(var(--i, 0) * var(--reveal-step));
+  }
+
+  header nav li:nth-child(2) { --i: 1; }
+  header nav li:nth-child(3) { --i: 2; }
+  header nav li:nth-child(4) { --i: 3; }
+  .nav-details { --i: 4; }
+}
+
+/* ==========================================================================
+   5. Reveal & Keyframes
+   ========================================================================== */
+
+.reveal {
+  --reveal-delay: calc(min(var(--i, 0), var(--reveal-max-steps)) * var(--reveal-step));
+
+  opacity: 0;
+  translate: 0 var(--reveal-shift);
+  transition:
+    opacity var(--reveal-timing) var(--reveal-ease) var(--reveal-delay),
+    translate var(--reveal-timing) var(--reveal-ease) var(--reveal-delay);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  translate: none;
+}
+
+.word {
+  display: inline-block;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-shift);
+  }
+}
+
+@keyframes words-cue {
+  from { --cue: 0; }
+  to { --cue: 1; }
+}
+
+@keyframes shrink-top-fade {
+  0% { --fade-size: 20lvh; }
+  50% { --fade-size: 80lvh; }
+  100% { --fade-size: 0lvh; }
+}
+
+@keyframes shift-statement {
+  from { translate: 0 calc(0% + 25lvh); }
+  to { translate: 0 calc(-50% - 25lvh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+
+  :root[data-nav] header nav :is(li, .nav-details) {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   6. Intro Canvas & Scroll-Driven Statement
+   ========================================================================== */
+
+.intro {
+  position: relative;
+}
+
+.canvas-wrapper {
+  position: sticky;
+  top: 0;
+  min-block-size: 140lvh;
+  background-color: var(--hero-bg);
+}
+
+.canvas-wrapper > canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--hero-bg);
+}
+
+.statement-wrapper {
+  position: relative;
+  z-index: 2;
+  min-block-size: 160lvh;
+  margin-block-start: calc(var(--overlap) * -1);
+  background-color: var(--hero-bg);
+  mask-image: linear-gradient(to bottom, transparent, black var(--fade-size));
+  view-timeline-name: --statement-scroll;
+  view-timeline-axis: block;
+}
+
+.statement-wrapper::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--overlap);
+  background: linear-gradient(to bottom, transparent, var(--c-bg));
+  pointer-events: none;
+}
+
+.statement-heading {
+  position: fixed;
+  top: 50lvh;
+  left: 0;
+  inline-size: 100%;
+  text-align: center;
+  translate: 0 -50%;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color:#fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .statement-wrapper {
+      animation: shrink-top-fade linear both;
+      animation-timeline: --statement-scroll;
+      animation-range: entry 0% contain 50%;
+    }
+
+    /* words-cue triggers js/main.js on finish; keep timeline/range lists aligned */
+    .statement-heading {
+      animation: shift-statement linear both, words-cue linear both;
+      animation-timeline: --statement-scroll, --statement-scroll;
+      animation-range: entry 0% exit 100%, entry 0% contain 5%;
+    }
+
+    .statement-heading .word {
+      --word-delay: calc(var(--i, 0) * var(--reveal-step));
+
+      opacity: 0;
+      translate: 0 var(--reveal-shift);
+      transition:
+        opacity var(--reveal-timing) var(--reveal-ease) var(--word-delay),
+        translate var(--reveal-timing) var(--reveal-ease) var(--word-delay);
+    }
+
+    .statement-heading.is-in .word {
+      opacity: 1;
+      translate: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   7. Case Studies Grid
+   ========================================================================== */
+
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;;
+  padding-top: 2rem;
+}
+
+.case-item {
+  position: relative;
+  grid-column: span var(--s, 1);
+  aspect-ratio: var(--ar, 3 / 2);
+  align-self: end;
+  background-color: #dcdad5;
+}
+
+.case-item > img,
+.case-item > a {
+  position: absolute;
+  inset: 0;
+}
+
+.case-item > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (width >= 720px) {
+  .case {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-item:nth-child(3n + 1) { --ar: 5 / 4; }
+  .case-item:nth-child(3n + 2) { --ar: 4 / 5; }
+  .case-item:nth-child(3n + 3) { --s: 2; --ar: 16 / 9; }
+}
+
+/* ==========================================================================
+   8. Articles Editorial Grid
+   ========================================================================== */
+
+.articles {
+  --gutter: clamp(0.875rem, 1.5vw, 1rem);
+  --drop: clamp(2.875rem, 5vw, 5.5rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row dense;
+  gap: var(--drop) var(--gutter);
+}
+
+.articles-item {
+  position: relative;
+  display: grid;
+  gap: var(--gutter);
+  align-content: start;
+  grid-column: var(--c, 1) / span var(--s, 1);
+  margin-block-start: calc(var(--drop) * var(--d, 0));
+  padding-inline: var(--pad, 0);
+}
+
+.articles-item > a {
+  position: absolute;
+  inset: 0;
+}
+
+.articles-media {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--ar, 4 / 5);
+  max-block-size: 72lvh;
+  object-fit: cover;
+  background-color: #dcdad5;
+}
+
+.articles-title {
+  font-size: clamp(0.85rem, 0.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: 0.022em;
+  text-wrap: balance;
+}
+
+.articles-item:nth-child(1) { --ar: 4 / 5; }
+.articles-item:nth-child(2) { --ar: 1 / 1; --pad: 24% 0; }
+.articles-item:nth-child(3) { --ar: 16 / 10; --d: 0.5; }
+.articles-item:nth-child(4) { --ar: 3 / 4; --pad: 0 30%; }
+.articles-item:nth-child(5) { --ar: 5 / 4; --d: 0.7; --pad: 12% 0; }
+
+@media (width > 33em) {
+  .articles {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  }
+
+  .articles-item:nth-child(1) { --c: 1; --s: 1; --ar: 4 / 5; --d: 0; --pad: 0 18%; }
+  .articles-item:nth-child(2) { --c: 2; --s: 1; --ar: 5 / 6; --d: 2.75; --pad: 0; }
+  .articles-item:nth-child(3) { --c: 1; --s: 2; --ar: 16 / 10; --d: 0.5; --pad: 12%; }
+  .articles-item:nth-child(4) { --c: 2; --s: 1; --ar: 1 / 1; --d: 1.85; --pad: 0 10%; }
+  .articles-item:nth-child(5) { --c: 1; --s: 1; --ar: 5 / 4; --d: 0.75; --pad: 4% 6%; }
+}
+
+@media (width > 51.25em) {
+  .articles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .articles-item:nth-child(1) { --c: 1; --s: 2; --ar: 4 / 5; --d: 0; --pad: 0 12%; }
+  .articles-item:nth-child(2) { --c: 3; --s: 1; --ar: 5 / 6; --d: 1.8; --pad: 0; }
+  .articles-item:nth-child(3) { --c: 2; --s: 2; --ar: 16 / 10; --d: 0.6; --pad: 18% 0; }
+  .articles-item:nth-child(4) { --c: 1; --s: 1; --ar: 1 / 1; --d: 1.2; --pad: 0; }
+  .articles-item:nth-child(5) { --c: 1; --s: 2; --ar: 5 / 4; --d: 0.8; --pad: 0; }
+}
+
+@media (width > 64em) {
+  .articles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .articles-item:nth-child(1) { --c: 1; --s: 2; --ar: 4 / 5; --d: 0; --pad: 0; }
+  .articles-item:nth-child(2) { --c: 4; --s: 2; --ar: 16 / 10; --d: 2.2; --pad: 0; }
+  .articles-item:nth-child(3) { --c: 2; --s: 2; --ar: 3 / 4; --d: 0.8; --pad: 0; }
+  .articles-item:nth-child(4) { --c: 5; --s: 1; --ar: 1 / 1; --d: 1.6; --pad: 0; }
+  .articles-item:nth-child(5) { --c: 1; --s: 2; --ar: 5 / 4; --d: 1.2; --pad: 0; }
+}
+
+.about, .soft-cta {
+  padding: 5rem 0;
+  border: 1px solid red;
+}
+
+canvas {
+  background-color: #1c1c1c;
+  background: #1c1c1c;
+}
