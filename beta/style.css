@@ -10,7 +10,7 @@
 	--layout_space: clamp(0.5rem, 2vw, 1rem);
 	--layout_content: minmax(0, 1fr);
 
-	--intro_bg: red;
+	--intro_bg: orange;
 
 	--gradient_scrim: linear-gradient(to bottom,
 		rgb(0 0 0 / 0)     0%,
@@ -32,14 +32,27 @@
 }
 
 html {
+    --gutter: var(--space-2);
+    --pad-block: calc(var(--space-5) * 2.5);
+    --pad-end: var(--gutter);
+    --section-gap: calc(var(--space-5) * 3.8);
+
+    --page-cols: 5;
+    --g-page: repeat(var(--page-cols), minmax(0, 1fr));
+
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	background-color: var(--intro_bg);
-	font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-family: system-ui, sans-serif;
+  font-weight: normal;
+  font-size: clamp(14px, .9vw, 32px);
+    font-optical-sizing:auto;
+    line-height:1.45
 }
 
 header,
-main {
+main,
+.cta {
 	display: grid;
 	grid-template-columns:
 		[full-start] var(--layout_full)
@@ -64,12 +77,15 @@ header {
 }
 
 main {
+	position: relative;
+	z-index: 1;
 	padding-block: var(--layout_pad-start, 0) var(--layout_pad-end, 0);
 	overflow-y: clip;
 	background-color: var(--color_paper);
 }
 
-main > * {
+main > *,
+.cta > * {
 	grid-column: content;
 }
 
@@ -81,8 +97,39 @@ main > section:not(:first-of-type, :nth-child(2), :last-of-type) {
 	padding-block: 25svh;
 }
 
-section:last-of-type {
+main > section:last-of-type {
 	padding-block-end: 33svh;
+}
+
+.cta {
+	position: sticky;
+	inset-block-end: 0;
+	z-index: 0;
+	min-block-size: 50svh;
+	padding-block: clamp(3rem, 8vh, 6rem);
+	background-color: var(--color_ink);
+	color: var(--color_paper);
+}
+
+.cta-sentinel {
+	position: absolute;
+	inset-block-end: 0;
+	block-size: 1px;
+}
+
+.cta-wrapper {
+	display: flex;
+  flex-direction: column;
+	gap: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.cta-wrapper > h1 {
+  text-wrap: balance;
+}
+
+.cta-wrapper > a {
+	display: inline-block;
+	color: inherit;
 }
 
 .intro {
@@ -105,6 +152,8 @@ section:last-of-type {
 
 .statement::before,
 .statement::after {
+	--statement_scale-from: .5;
+	--statement_scale-to: 1;
 	content: "";
 	display: block;
 	inline-size: 100%;
@@ -118,15 +167,12 @@ section:last-of-type {
 
 .statement::before {
 	--statement_fade-color: var(--color_ink);
-	--statement_scale-from: 1;
-	--statement_scale-to: .15;
 	--statement_range: entry 50% exit 100%;
+  margin-bottom: -2px;
 }
 
 .statement::after {
 	--statement_fade-color: var(--color_paper);
-	--statement_scale-from: .5;
-	--statement_scale-to: 1;
 	--statement_range: entry 0% exit 50%;
 	position: absolute;
 	inset-block-end: 0;
@@ -157,8 +203,8 @@ section:last-of-type {
 }
 
 .statement-heading h1 {
-	font-family:'Arpona';
-	font-weight: 350;
+  font-family: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+  font-weight: normal;
 	color: var(--color_paper);
 }
 
@@ -190,8 +236,6 @@ section:last-of-type {
 	}
 }
 
-/* Shrinks the mask, not the element: scaling the element changes the box its
-   own view() timeline measures in Safari, which makes the gradient flicker. */
 @keyframes statement_scale {
 	from { mask-size: 100% calc(var(--statement_scale-from) * 100%); }
 	to   { mask-size: 100% calc(var(--statement_scale-to) * 100%); }
@@ -273,7 +317,6 @@ section:last-of-type {
 }
 
 .posts-grid_item > p {
-	font-size: clamp(0.85rem, 0.6vw, 1.375rem);
 	font-weight: 500;
 	line-height: 1.12;
 	letter-spacing: 0.022em;
@@ -342,7 +385,6 @@ section:last-of-type {
 	translate: 0 0;
 }
 
-/* stagger: the parent triggers, its children fade up one after another */
 [data-reveal="stagger"] > * {
 	--_delay: calc(var(--reveal-delay) + var(--i, 0) * var(--reveal-stagger));
 	opacity: 0;
@@ -357,7 +399,6 @@ section:last-of-type {
 	translate: 0 0;
 }
 
-/* clip: the element is wiped in from the bottom */
 [data-reveal="clip"] {
 	--reveal-duration: 0.8s;
 	--reveal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -419,7 +460,6 @@ section:last-of-type {
 	to   { opacity: 1; }
 }
 
-/* Reduced motion: keep the fades, drop the movement and wipes */
 @media (prefers-reduced-motion: reduce) {
 	[data-reveal],
 	[data-reveal] > * {
@@ -441,4 +481,21 @@ section:last-of-type {
 	[data-reveal="rise-words"].is-visible > * {
 		animation-name: fade-in;
 	}
+}
+
+
+h1,h2,h3,h4,h5,h6 {
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a {
+  color: inherit;
+}
+a:hover {
+  cursor: pointer;
+  text-decoration: underline;
 }

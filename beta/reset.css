@@ -68,13 +68,3 @@ button {
 [hidden] {
 	display: none !important;
 }
-
-html {
-    --gutter: var(--space-2);
-    --pad-block: calc(var(--space-5) * 2.5);
-    --pad-end: var(--gutter);
-    --section-gap: calc(var(--space-5) * 3.8);
-
-    --page-cols: 5;
-    --g-page: repeat(var(--page-cols), minmax(0, 1fr));
-}
