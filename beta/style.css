@@ -195,6 +195,12 @@ section:last-of-type {
 	align-self: end;
 }
 
+.case-grid_item > a,
+.posts-grid_item > a {
+	position: absolute;
+	inset: 0;
+}
+
 .case-grid_item > img {
 	inline-size: 100%;
 	block-size: 100%;
