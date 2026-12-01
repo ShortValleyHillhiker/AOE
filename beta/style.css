@@ -35,6 +35,7 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	background-color: var(--intro_bg);
+	font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 
 header,
@@ -77,11 +78,11 @@ main > section.intro {
 }
 
 main > section:not(:first-of-type, :nth-child(2), :last-of-type) {
-	padding-block: 25lvh;
+	padding-block: 25svh;
 }
 
 section:last-of-type {
-	padding-block-end: 33lvh;
+	padding-block-end: 33svh;
 }
 
 .intro {
@@ -90,7 +91,7 @@ section:last-of-type {
 }
 
 .canvas-wrapper {
-	min-block-size: 100lvh;
+	min-block-size: 100svh;
 	position: sticky;
 	inset-block-start: 0;
 }
@@ -107,10 +108,12 @@ section:last-of-type {
 	content: "";
 	display: block;
 	inline-size: 100%;
-	block-size: 60lvh;
+	block-size: 60svh;
 	background-color: var(--statement_fade-color);
 	mask-image: var(--gradient_scrim);
-	transform-origin: bottom;
+	mask-position: bottom;
+	mask-repeat: no-repeat;
+	mask-size: 100% 100%;
 }
 
 .statement::before {
@@ -130,8 +133,15 @@ section:last-of-type {
 }
 
 .statement-wrapper {
-	min-block-size: 150lvh;
+	position: relative;
+	min-block-size: 150svh;
 	background-color: var(--color_ink);
+}
+
+.statement-sentinel {
+	position: absolute;
+	inset-block-start: 25svh;
+	block-size: 1px;
 }
 
 .statement-heading {
@@ -140,17 +150,30 @@ section:last-of-type {
 	inset-inline-start: 50%;
 	padding: 1rem;
 	inline-size: 100%;
-	max-inline-size: 32ch;
+	max-inline-size: 60ch;
 	text-align: center;
+	text-wrap: balance;
 	translate: -50% -50%;
 }
 
 .statement-heading h1 {
-	font-weight: 500;
+	font-family:'Arpona';
+	font-weight: 350;
 	color: var(--color_paper);
 }
 
 @supports (animation-timeline: view()) {
+	.statement-wrapper {
+		view-timeline: --statement_solid block;
+	}
+
+	.statement-heading {
+		--statement_solid-range: cover 20svh cover 60svh;
+		animation: statement_solid linear both;
+		animation-timeline: --statement_solid;
+		animation-range: var(--statement_solid-range);
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 		.statement::before,
 		.statement::after {
@@ -160,22 +183,28 @@ section:last-of-type {
 		}
 
 		.statement-heading {
-			animation: statement_shift linear both;
-			animation-timeline: --statement_scroll;
-			animation-range: entry 0% exit 100%;
+			animation: statement_shift linear both, statement_solid linear both;
+			animation-timeline: --statement_scroll, --statement_solid;
+			animation-range: entry 0% exit 100%, var(--statement_solid-range);
 		}
 	}
 }
 
+/* Shrinks the mask, not the element: scaling the element changes the box its
+   own view() timeline measures in Safari, which makes the gradient flicker. */
 @keyframes statement_scale {
-	from { scale: 1 var(--statement_scale-from); }
-	to   { scale: 1 var(--statement_scale-to); }
+	from { mask-size: 100% calc(var(--statement_scale-from) * 100%); }
+	to   { mask-size: 100% calc(var(--statement_scale-to) * 100%); }
 }
 
 @keyframes statement_shift {
-	0%   { opacity: 0; translate: -50% calc(-50% + 35lvh); }
-	33%  { opacity: 1; }
-	100% { opacity: 1; translate: -50% calc(-50% - 35lvh); }
+	from { translate: -50% calc(-50% + 35svh); }
+	to   { translate: -50% calc(-50% - 35svh); }
+}
+
+@keyframes statement_solid {
+	from { opacity: 0; }
+	to   { opacity: 1; }
 }
 
 .case-grid_wrapper {
@@ -238,7 +267,7 @@ section:last-of-type {
 .posts-grid_item > img {
 	inline-size: 100%;
 	aspect-ratio: var(--posts-grid_ratio, 4 / 5);
-	max-block-size: 72lvh;
+	max-block-size: 72svh;
 	object-fit: cover;
 	background-color: var(--color_placeholder);
 }
@@ -292,20 +321,124 @@ section:last-of-type {
 	.posts-grid_item:nth-child(5) { margin-block-start: calc(var(--posts-grid_drop) * 1.2); }
 }
 
-.fade {
-	opacity: 0;
-	translate: 0 8rem;
-	transition: opacity 0.6s ease-out, translate 0.6s ease-out;
+[data-reveal] {
+	--reveal-distance: 25%;
+	--reveal-duration: 0.6s;
+	--reveal-delay: 0ms;
+	--reveal-stagger: 100ms;
+	--reveal-ease: cubic-bezier(0.87, 0, 0.04, 1);
 }
 
-.fade-in {
+[data-reveal="fade-up"] {
+	opacity: 0;
+	translate: 0 var(--reveal-distance);
+	transition:
+		opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay),
+		translate var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+}
+
+[data-reveal="fade-up"].is-visible {
 	opacity: 1;
 	translate: 0 0;
-	transition-delay: calc(var(--i, 0) * 100ms);
 }
 
+/* stagger: the parent triggers, its children fade up one after another */
+[data-reveal="stagger"] > * {
+	--_delay: calc(var(--reveal-delay) + var(--i, 0) * var(--reveal-stagger));
+	opacity: 0;
+	translate: 0 var(--reveal-distance);
+	transition:
+		opacity var(--reveal-duration) var(--reveal-ease) var(--_delay),
+		translate var(--reveal-duration) var(--reveal-ease) var(--_delay);
+}
+
+[data-reveal="stagger"].is-visible > * {
+	opacity: 1;
+	translate: 0 0;
+}
+
+/* clip: the element is wiped in from the bottom */
+[data-reveal="clip"] {
+	--reveal-duration: 0.8s;
+	--reveal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	clip-path: inset(100% 0 0 0);
+	transition: clip-path var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+}
+
+[data-reveal="clip"].is-visible {
+	clip-path: inset(0);
+}
+
+[data-reveal="rise"],
+[data-reveal="rise-stagger"],
+[data-reveal="rise-words"] {
+	--reveal-duration: 300ms;
+	--reveal-ease: cubic-bezier(0.87, 0, 0.04, 1);
+}
+
+[data-reveal="rise"],
+[data-reveal="rise-stagger"] > *,
+[data-reveal="rise-words"] > * {
+	opacity: 0;
+}
+
+[data-reveal="rise-words"] {
+	--reveal-stagger: 50ms;
+}
+
+[data-reveal="rise-words"] > * {
+	display: inline-block;
+}
+
+[data-reveal="rise"].is-visible {
+	animation: rise var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
+}
+
+[data-reveal="rise-stagger"].is-visible > *,
+[data-reveal="rise-words"].is-visible > * {
+	animation: rise var(--reveal-duration) var(--reveal-ease)
+		calc(var(--reveal-delay) + var(--i, 0) * var(--reveal-stagger)) both;
+}
+
+[data-reveal="fade-in"] {
+	opacity: 0;
+}
+
+[data-reveal="fade-in"].is-visible {
+	animation: fade-in var(--reveal-duration) ease-out var(--reveal-delay) both;
+}
+
+@keyframes rise {
+	0%   { opacity: 0; translate: 0 30%; }
+	1%   { opacity: 1; }
+	100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes fade-in {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+/* Reduced motion: keep the fades, drop the movement and wipes */
 @media (prefers-reduced-motion: reduce) {
-	.fade {
-		translate: none;
+	[data-reveal],
+	[data-reveal] > * {
+		translate: none !important;
+	}
+
+	[data-reveal="clip"] {
+		clip-path: none;
+		opacity: 0;
+		transition: opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+	}
+
+	[data-reveal="clip"].is-visible {
+		opacity: 1;
+	}
+
+	[data-reveal="rise"].is-visible,
+	[data-reveal="rise-stagger"].is-visible > *,
+	[data-reveal="rise-words"].is-visible > * {
+		animation-name: fade-in;
 	}
 }
