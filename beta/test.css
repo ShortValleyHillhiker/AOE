@@ -221,7 +221,7 @@
   small,
   .fs-1 {
     font-size:var(--fs-1);
-    color:var(--c-fg-72)
+    /* color:var(--c-fg-72) */
   }
   h1,
   h2,

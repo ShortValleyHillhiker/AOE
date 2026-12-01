@@ -10,7 +10,7 @@
 	--layout_space: clamp(0.5rem, 2vw, 1rem);
 	--layout_content: minmax(0, 1fr);
 
-	--intro_bg: orange;
+	--intro_bg: rgb(255, 38, 38);
 
 	--gradient_scrim: linear-gradient(to bottom,
 		rgb(0 0 0 / 0)     0%,
@@ -107,8 +107,6 @@ main > section:last-of-type {
 	z-index: 0;
 	min-block-size: 50svh;
 	padding-block: clamp(3rem, 8vh, 6rem);
-	background-color: var(--color_ink);
-	color: var(--color_paper);
 }
 
 .cta-sentinel {
