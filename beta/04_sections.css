@@ -255,6 +255,7 @@
 	--statement_range: entry 0% exit 50%;
 	position: absolute;
 	inset-block-end: 0;
+    bottom: -1px;
 }
 
 .statement-wrapper {
@@ -433,7 +434,7 @@
    and the way on comes up beside it rather than below everything */
 @media (width >= 40em) {
 	.service-statement {
-		max-inline-size: 26ch;
+		max-inline-size: 36ch;
 		font-size: 2.5rem;
 	}
 
@@ -512,7 +513,8 @@
 	}
 
 	.service-item_copy {
-		max-inline-size: 30ch;
+		text-wrap: balance;
+		max-inline-size: 42ch;
 		font-size: var(--fs-4);
 	}
 }
@@ -612,10 +614,10 @@
 }
 
 .posts-grid_item>p {
-	font-weight: 500;
 	line-height: 1.12;
 	letter-spacing: 0.022em;
 	text-wrap: balance;
+	font-size: 80%;
 }
 
 .posts-grid_item:nth-child(2) {

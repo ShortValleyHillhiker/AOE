@@ -28,7 +28,7 @@ html {
 	   if Plex Mono is slow the swap lands on a metric-similar face rather
 	   than on whatever the platform calls "monospace". */
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-	--font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+	--font-display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
 	--font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
 
 	/* The headings' one weight. Condensed at 600 has the presence a heading
@@ -42,6 +42,7 @@ html {
 	   window, so below ~2333px this is a flat 14px */
 	font-size: clamp(14px, .6vw, 32px);
 	line-height: 1.45;
+	letter-spacing: -.04em;
 }
 
 

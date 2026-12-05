@@ -24,13 +24,11 @@ const FRAME_S = 1 / 12;
 /* Real device pixels, capped at 2: a 3x phone gains nothing visible and
    pays 2.25x the fill cost. */
 const dpr = () => Math.min(devicePixelRatio || 1, 2);
-const RESIZE_DEBOUNCE = 300;
+const RESIZE_DEBOUNCE = 100;
 
 /* Heartbeat, in seconds: a loud beat, a soft one close behind, then a rest. */
 const BEAT_GAP = 0.26, BEAT_REST = 1.9, BEAT_JITTER = 0.7, BEAT_SOFT = 0.42, BEAT_DRIFT = 0.04;
 
-/* Mirrors the worker's fixed buffers; exceeding it would silently drop dots. */
-const MAX_CELLS = 320 * 220;
 const SPAWN_DIST2 = 14 * 14;
 const CLICK_DELAY = 120;
 
@@ -41,13 +39,13 @@ const CLICK_DELAY = 120;
 const TAP_SLOP2 = 12 * 12;
 const TAP_TIME = 500;
 
-/* Cell size comes from the viewport, not the element, so dot size is stable. */
+/* Cell size scales proportionally with the canvas element itself so tile
+   density remains consistent across viewports. */
 function layoutFor(w, h) {
-  const t = Math.max(0, Math.min(1, (innerWidth - 480) / (1024 - 480)));
+  const t = Math.max(0, Math.min(1, (w - 480) / (1024 - 480)));
   const base = Math.round(12 + t * 4);
-  const budget = Math.ceil(Math.sqrt((innerWidth * innerHeight) / 8400));
-  const fits = Math.ceil(Math.sqrt((w * h) / (MAX_CELLS * 0.95)));
-  const cell = Math.max(base, budget, fits);
+  const budget = Math.ceil(Math.sqrt((w * h) / 9000));
+  const cell = Math.max(base, budget);
   return { cell, cols: Math.ceil(w / cell), rows: Math.ceil(h / cell) };
 }
 
@@ -67,6 +65,7 @@ function toHex(css, fallback) {
 
 // A colour token resolved to its computed rgb() through a throwaway element.
 function tokenColor(name, fallback) {
+  if (!getComputedStyle(root).getPropertyValue(name).trim()) return fallback;
   const probe = document.createElement('i');
   probe.style.color = `var(${name})`;
   document.body.append(probe);
@@ -164,12 +163,7 @@ export function initDotGrid(canvas) {
 
   /* Frame loop: runs only while the canvas is on screen and the tab visible.
      The worker gets elapsed time (dt), not timestamps: a worker's clock has
-     a different origin from the page's.
-
-     This gate is also the answer to the question I raised about the masked
-     sheet no longer occluding the canvas — it does not need to. The loop
-     stops because the canvas leaves the screen, not because something
-     covers it, so a mask costs nothing here that an opaque sheet saved. */
+     a different origin from the page's. */
   let raf = 0, last = 0, acc = 0, onScreen = false;
 
   function frame(ts) {
@@ -199,8 +193,7 @@ export function initDotGrid(canvas) {
   }, { rootMargin: '200px' }).observe(canvas);
   document.addEventListener('visibilitychange', run);
 
-  /* Resize: only when the size (or dpr) really changed. The observer's first
-     call and hide/show cycles would otherwise rebuild and reshuffle the grid. */
+  /* Resize: only when the size (or dpr) really changed. */
   let timer = 0;
   new ResizeObserver(() => {
     clearTimeout(timer);
@@ -212,30 +205,9 @@ export function initDotGrid(canvas) {
     }, RESIZE_DEBOUNCE);
   }).observe(canvas);
 
-  /* Input. Press and drag only - hover would never let the field rest.
-
-     A mouse and a finger are not the same gesture, so they are not handled
-     the same way.
-
-     A mouse has nothing to compete with: it ripples on pointerdown and draws
-     a trail while it is held. A finger does. The same downward movement is
-     both "ripple here" and "scroll the page", and at pointerdown the browser
-     does not yet know which one it is going to be. touch-action: pan-y hands
-     the scroll to the browser the moment it decides - but if we had already
-     spawned on pointerdown, every swipe down the hero would leave a ripple
-     behind it.
-
-     So a touch is held rather than drawn. It ripples on pointerup, and only
-     if it stayed inside the slop and inside the time; if it travels further,
-     or the browser takes the gesture over and sends pointercancel, the tap
-     is dropped and nothing is drawn at all. Tracked per pointerId, so two
-     fingers are two taps rather than one overwriting the other. */
+  /* Input. Press and drag only - hover would never let the field rest. */
   let dragging = false, lastX = 0, lastY = 0, lastTs = -Infinity;
   const taps = new Map();
-  /* The rect is read once per press, not per move. A drag is throttled to one
-     sample every CLICK_DELAY ms so this was never hot, but a layout read in a
-     pointer handler is the kind of thing that stops being cheap the moment
-     anything else on the page starts moving. */
   let rect = null;
   const at = (e) => {
     rect ??= canvas.getBoundingClientRect();
@@ -248,7 +220,6 @@ export function initDotGrid(canvas) {
 
   canvas.addEventListener('pointerdown', (e) => {
     const [x, y] = at(e), now = performance.now();
-    // a finger is not committed to anything yet; wait and see what it does
     if (e.pointerType === 'touch') { taps.set(e.pointerId, { x, y, t: now }); return; }
     dragging = true;
     if (now - lastTs < CLICK_DELAY) { lastX = x; lastY = y; return; }
@@ -258,7 +229,6 @@ export function initDotGrid(canvas) {
   canvas.addEventListener('pointermove', (e) => {
     const tap = taps.get(e.pointerId);
     if (tap) {
-      // past the slop it is a scroll, not a tap - let the page have it
       const [x, y] = at(e), dx = x - tap.x, dy = y - tap.y;
       if (dx * dx + dy * dy > TAP_SLOP2) taps.delete(e.pointerId);
       return;
@@ -274,14 +244,11 @@ export function initDotGrid(canvas) {
     if (tap) {
       taps.delete(e.pointerId);
       const now = performance.now();
-      // it stayed put and it let go in time: ripple where it went down,
-      // not where it came up, so the mark lands under the fingertip
       if (now - tap.t <= TAP_TIME) spawn(tap.x, tap.y, now);
     }
     dragging = false;
   });
 
-  // the page took the gesture over, or the pointer left: drop it silently
   const abandon = (e) => { taps.delete(e.pointerId); dragging = false; };
   canvas.addEventListener('pointercancel', abandon);
   canvas.addEventListener('pointerleave', abandon);

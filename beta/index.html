@@ -13,19 +13,19 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&display=swap">
 
 	<!-- Load order is the cascade here; nothing uses @import and only tokens.css
 	     is layered. reset first, then the tokens everything reads, then the page
 	     scaffold, then the components in the order they were always in, and
 	     typography.css last so its element type rules win over a component's. -->
-	<link rel="stylesheet" href="reset.css" />
-	<link rel="stylesheet" href="tokens.css" />
-	<link rel="stylesheet" href="layout.css" />
-	<link rel="stylesheet" href="header.css" />
-	<link rel="stylesheet" href="sections.css" />
-	<link rel="stylesheet" href="reveal.css" />
-	<link rel="stylesheet" href="typography.css" />
+	<link rel="stylesheet" href="00_reset.css" />
+	<link rel="stylesheet" href="01_tokens.css" />
+	<link rel="stylesheet" href="02_layout.css" />
+	<link rel="stylesheet" href="03_header.css" />
+	<link rel="stylesheet" href="04_sections.css" />
+	<link rel="stylesheet" href="05_reveal.css" />
+	<link rel="stylesheet" href="06_typography.css" />
 	<script src="reveal.js" defer></script>
 	<script src="nav.js" defer></script>
 	<script src="canvas.js" type="module"></script>
@@ -126,26 +126,26 @@
 		</section>
 
 		<section class="service">
-			<h2 class="service-statement" data-reveal="rise-words" data-reveal-trigger=".service">Vi bygger varumärket,
-				platsen det bor på och kampanjerna som för det vidare.</h2>
+			<h2 class="service-statement" data-reveal="rise-words" data-reveal-trigger=".service">
+				Våra tjänster lägger en jorbävningssäker grund som låter dig bygga ditt varumärke långt fram i tiden.
+			</h2>
 
 			<div class="service-register" data-reveal="stagger" data-reveal-trigger=".service">
 				<article class="service-item">
-					<p class="service-item_copy">Strategi, identitet och ett designsystem som håller när varumärket
+					<p class="service-item_copy">Varumärkesstrategi, identitet och designsystem som håller när verksamheten
 						växer.</p>
 					<p class="service-item_link"><a class="nav-wrapper" data-mark="triangle" href="#"><span
-								class="nav-mark" aria-hidden="true"></span>Varumärkesdesign</a></p>
+								class="nav-mark" aria-hidden="true"></span>Till varumärkesdesign</a></p>
 				</article>
 				<article class="service-item">
-					<p class="service-item_copy">Webbplatser som är snabba, säkra och tillgängliga — och lätta att sköta
-						själv.</p>
+					<p class="service-item_copy">Anpassade webblösningar som är snabba, säkra, WCAG-anpassade och som gör det svårt att göra fel.</p>
 					<p class="service-item_link"><a class="nav-wrapper" data-mark="circle" href="#"><span
-								class="nav-mark" aria-hidden="true"></span>Webbdesign</a></p>
+								class="nav-mark" aria-hidden="true"></span>Till webbdesign</a></p>
 				</article>
 				<article class="service-item">
-					<p class="service-item_copy">Från insikt till färdig produktion, med media som når rätt publik.</p>
+					<p class="service-item_copy">Från insikt, koncept och idé till färdig produktion, vi skapar kommunikation som når rätt publik.</p>
 					<p class="service-item_link"><a class="nav-wrapper" data-mark="square" href="#"><span
-								class="nav-mark" aria-hidden="true"></span>Kampanj</a></p>
+								class="nav-mark" aria-hidden="true"></span>Till kampanj</a></p>
 				</article>
 
 				<p class="service-more"><a class="button ghost" href="#">Alla tjänster ↘</a></p>
@@ -202,14 +202,14 @@
 
 		<section class="about" data-reveal="stagger">
 			<h2 data-reveal="rise-words" data-reveal-trigger=".about">Vi är en reklam- och designbyrå som bygger
-				varumärken, webbplattformar, kampanjer och skapar möjligheter till kreativ kommunikation</h2>
+				varumärken, webbplattformar, kampanjer som höjer takhöjden och skapar möjligheter till kreativ kommunikation</h2>
 			<div class="about-body">
+				<p>Vi levererar ambitiösa lösningar med form i fokus. Lorem ipsum dolor sit amet consectetur adipisicing elit. Eveniet quos illum, atque voluptate itaque,
+					incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos
+					nemo quam? Det är vår expertis, eller vår Area Of Expertise.</p>
 				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eveniet quos illum, atque voluptate itaque,
 					incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos
-					nemo quam?</p>
-				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eveniet quos illum, atque voluptate itaque,
-					incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos
-					nemo quam?</p>
+					nemo quam? Det är vår Area Of Effect.</p>
 			</div>
 			<p class="about-more"><a class="button ghost" href="#">Mer om oss ↘</a></p>
 		</section>

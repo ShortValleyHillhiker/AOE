@@ -49,22 +49,38 @@ function rand() {
   return (_rng >>> 0) * 2.3283064365386963e-10;
 }
 
-const MAX_CELLS = 320 * 220;
 const GLYPH = 3; // cx, cy, radius (all shapes are black)
-const triBuf = new Float32Array(MAX_CELLS * GLYPH),
-      cirBuf = new Float32Array(MAX_CELLS * GLYPH),
-      sqrBuf = new Float32Array(MAX_CELLS * GLYPH),
-      boostBuf = new Float32Array(MAX_CELLS),
-      visitedBuf = new Uint8Array(MAX_CELLS);
+
+/* Dynamic buffers — resized on demand to exact cols * rows so ultrawide/4K
+   viewports never overflow fixed array bounds or waste memory. */
+let bufCap = 0;
+let triBuf = new Float32Array(0),
+    cirBuf = new Float32Array(0),
+    sqrBuf = new Float32Array(0),
+    boostBuf = new Float32Array(0),
+    visitedBuf = new Uint8Array(0);
 let triN = 0, cirN = 0, sqrN = 0;
 
 /* Batched square tile buffers: 2 floats (x, y) per cell, grouped by CMY channel (0..2) */
 const tileBufs = [
-  new Float32Array(MAX_CELLS * 2),
-  new Float32Array(MAX_CELLS * 2),
-  new Float32Array(MAX_CELLS * 2),
+  new Float32Array(0),
+  new Float32Array(0),
+  new Float32Array(0),
 ];
 const tileCounts = [0, 0, 0];
+
+function ensureBuffers(n) {
+  if (n <= bufCap) return;
+  bufCap = n;
+  triBuf = new Float32Array(n * GLYPH);
+  cirBuf = new Float32Array(n * GLYPH);
+  sqrBuf = new Float32Array(n * GLYPH);
+  boostBuf = new Float32Array(n);
+  visitedBuf = new Uint8Array(n);
+  tileBufs[0] = new Float32Array(n * 2);
+  tileBufs[1] = new Float32Array(n * 2);
+  tileBufs[2] = new Float32Array(n * 2);
+}
 
 const RIPPLE_STRIDE = 13;
 const REVEAL_SPEED = 1.6;
@@ -90,7 +106,14 @@ self.onmessage = function (e) {
   }
   if (d.type === 'reveal') { startReveal(d.x, d.y); addRipple(d.x, d.y, 1, REVEAL_SPEED); dirty = true; }
   if (d.type === 'tick')   render(Math.min(d.dt, 0.15));
-  if (d.type === 'resize') { applyResize(d); invalidateBase(); }
+  if (d.type === 'resize') {
+    applyResize(d);
+    baseCanvas = null;
+    baseValid = false;
+    buildingBase = false;
+    dirty = true;
+    render(0); // Paint immediately so the resized bitmap is never blank
+  }
   if (d.type === 'ripple') { addRipple(d.x, d.y, d.scale); dirty = true; }
   if (d.type === 'purge')  { rippleCount = 0; dirty = true; }
   if (d.type === 'image') {
@@ -140,6 +163,7 @@ function revealAt(idx) {
 
 function applyResize(d) {
   cell = d.cell; half = cell * 0.5; cols = d.cols; rows = d.rows;
+  ensureBuffers(cols * rows);
 
   // Shape size bounds:
   // - Resting shapes sit between minDotR and maxDotR with generous square margin
@@ -160,6 +184,14 @@ function applyResize(d) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   offsetX = (cols * cell - cssW) / 2;
   offsetY = (rows * cell - cssH) / 2;
+
+  if (revealing) {
+    revealMax = Math.max(
+      Math.hypot(revealX, revealY), Math.hypot(cssW - revealX, revealY),
+      Math.hypot(revealX, cssH - revealY), Math.hypot(cssW - revealX, cssH - revealY)
+    );
+  }
+
   buildCellCache();
   if (currentImg) cachePixels();
   else if (sourceMode === 'field') buildField();
