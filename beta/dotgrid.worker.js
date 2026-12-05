@@ -1,46 +1,41 @@
 /**
- * worker.js — dot-grid renderer, off the main thread.
+ * dotgrid.worker.js — CMY square grid + black glyph renderer, off the main thread.
  *
- * Ported from the dotgrid prototype. The algorithm is unchanged: every cell of
- * the grid takes a luminance from the source, that luminance becomes a radius,
- * and the luminance band picks the glyph — triangle, circle (drawn as a hexagon,
- * which is cheaper and reads identically at dot scale) or square. Ripples add a
- * travelling sinc-falloff boost that momentarily inflates radii and randomises
- * glyphs along the ring.
- *
- * Two changes from the prototype:
- *   1. Colours arrive from the main thread, read from CSS tokens. The worker
- *      knows two colours and nothing about the brand.
- *   2. A procedural `field` source, so a grid needs no image asset.
- *
- * Drawing is batched into one path per glyph family — three fill() calls per
- * frame regardless of how many thousands of dots are on screen.
+ * Every cell of the grid is filled edge-to-edge with one of three CMY inks
+ * (Cyan, Magenta, or Yellow) selected via 4x4 ordered Bayer dithering.
+ * Luminance controls the resting radius and shape (triangle, hexagon/circle,
+ * or square) of a centered black glyph. Travelling sinc ripples inflate shapes
+ * on crests, pinch them down to a visible floor on troughs, and temporarily
+ * shift tile CMY channels and glyph shapes along the wave front.
  */
 
 'use strict';
 
-let cell = 16, half = 8, maxDotR = 0, ringWidth = 0, ringSpeed = 0,
-    lutScale = 0, offsetX = 0, offsetY = 0;
+let cell = 16, half = 8,
+    minDotR = 0, maxDotR = 0, dipMinR = 0, crestMaxR = 0,
+    ringWidth = 0, ringSpeed = 0, lutScale = 0, offsetX = 0, offsetY = 0;
 
-/* Background, then the dot tone(s) darkest → lightest: one by default
-   (main.js sends what the CSS defines). */
-let colBg = '#ff5e00', colDots = ['#161513'];
+/* Fallback background, black glyph ink, and [Cyan, Magenta, Yellow] square fills */
+let colBg = '#161513',
+    colShape = '#000000',
+    colCmy = ['#00aeef', '#ec008c', '#fff200'];
 
-const RING_BOOST = 1220, RING_FALLOFF = 0.75, RING_MIN_STR = 4, FADE_MS = 1200,
-      MAX_RIPPLES = 20, LUM_SKIP = 2, LUT_N = 64, SINC_SCALE = 11, NEG_BOOST = 3;
+const RING_BOOST = 1400, RING_FALLOFF = 0.95, RING_MIN_STR = 4,
+      MAX_RIPPLES = 20, LUT_N = 64, SINC_SCALE = 8.5, NEG_BOOST = 4.5;
 
-/* Waves ease off as they travel instead of holding one speed. Exponential, so
-   the slowdown is steepest early and then nearly flat — at a 6.4s constant a
-   ring is still at 85% speed after a second, which is about the most you can
-   do before it reads as the wave stalling.
-   The floor matters: velocity decaying to nothing would cap how far a wave can
-   ever reach, and on a wide viewport the reveal front would stop short of the
-   corners and never finish lighting the grid. */
+/* 4x4 ordered Bayer dithering matrix (normalized 0..1) for spatial CMY mixing */
+const BAYER4 = new Float32Array([
+   0 / 16,  8 / 16,  2 / 16, 10 / 16,
+  12 / 16,  4 / 16, 14 / 16,  6 / 16,
+   3 / 16, 11 / 16,  1 / 16,  9 / 16,
+  15 / 16,  7 / 16, 13 / 16,  5 / 16,
+]);
+
+/* Exponential wave glide with a floor so waves always clear wide viewports */
 const RING_GLIDE = 6.4, RING_GLIDE_MIN = 0.4;
 const glide = (age) => Math.max(RING_GLIDE_MIN, Math.exp(-age / RING_GLIDE));
 
-/* Sinc falloff, precomputed. Negative lobes are boosted so the ring reads as a
-   wave with troughs, not merely a bright band. */
+/* Precomputed sinc falloff LUT with boosted negative trough lobes */
 const falloffLUT = new Float32Array(2 * LUT_N + 1);
 for (let i = 0; i <= 2 * LUT_N; i++) {
   const t = (i - LUT_N) / LUT_N * SINC_SCALE;
@@ -55,45 +50,33 @@ function rand() {
 }
 
 const MAX_CELLS = 320 * 220;
-/* Per dot: cx, cy, radius, tone. */
-const DOT = 4;
-const triBuf = new Float32Array(MAX_CELLS * DOT),
-      cirBuf = new Float32Array(MAX_CELLS * DOT),
-      sqrBuf = new Float32Array(MAX_CELLS * DOT),
+const GLYPH = 3; // cx, cy, radius (all shapes are black)
+const triBuf = new Float32Array(MAX_CELLS * GLYPH),
+      cirBuf = new Float32Array(MAX_CELLS * GLYPH),
+      sqrBuf = new Float32Array(MAX_CELLS * GLYPH),
       boostBuf = new Float32Array(MAX_CELLS),
       visitedBuf = new Uint8Array(MAX_CELLS);
 let triN = 0, cirN = 0, sqrN = 0;
 
-/* Slots 0-10 are state the renderer rewrites every frame. Slot 11 is the
-   ripple's amplitude and slot 12 its speed, both set once when it spawns —
-   without somewhere to keep them, each is recomputed from a constant every
-   frame and every ripple comes out identical. */
-const RIPPLE_STRIDE = 13;
+/* Batched square tile buffers: 2 floats (x, y) per cell, grouped by CMY channel (0..2) */
+const tileBufs = [
+  new Float32Array(MAX_CELLS * 2),
+  new Float32Array(MAX_CELLS * 2),
+  new Float32Array(MAX_CELLS * 2),
+];
+const tileCounts = [0, 0, 0];
 
-/* The opening ripple travels faster than the heartbeat that follows it: it has
-   a whole screen to clear and it is a signal, not a pulse. The reveal front
-   uses the same number, so the dots stay under the crest instead of running
-   ahead of the wave that is meant to be lighting them. */
+const RIPPLE_STRIDE = 13;
 const REVEAL_SPEED = 1.6;
 const rippleBuf = new Float32Array(MAX_RIPPLES * RIPPLE_STRIDE);
 let rippleCount = 0;
 
 let canvas, ctx, cols = 0, rows = 0;
-
-/* All geometry below is in CSS pixels. The bitmap is dpr times larger and the
-   context carries a matching scale, so nothing else in this file has to know
-   what display it is drawing to. */
 let dpr = 1, cssW = 0, cssH = 0;
-let cachedLum = null, cachedShape = null, cachedTone = null, cachedCX = null, cachedCY = null;
-let currentImg = null, fadeAge = 0;
-let sourceMode = null, fieldVariant = 'drift';
+let cachedLum = null, cachedShape = null, cachedCmy = null, cachedCX = null, cachedCY = null;
+let currentImg = null, sourceMode = null, fieldVariant = 'drift';
 
-/* Reveal: the grid starts dark and is lit behind a front expanding from the
-   first ripple, so the opening reads as the wave switching the field on rather
-   than as a crossfade. revealR grows at the ring's own speed, which puts the
-   dots exactly under the crest. Until it is armed nothing draws, which is the
-   blank field the intro opens on. */
-let revealOn = false, revealDone = true, revealing = false;
+let revealDone = false, revealing = false;
 let revealX = 0, revealY = 0, revealR = 0, revealMax = 0, revealAge = 0;
 let baseCanvas = null, baseValid = false, buildingBase = false,
     dirty = true, postReadyAfterRender = false;
@@ -102,32 +85,29 @@ self.onmessage = function (e) {
   const d = e.data;
   if (d.type === 'init') {
     canvas = d.canvas;
-    // Opaque: every frame starts with a full fillRect, so alpha only costs a
-    // compositor blend over the whole bitmap.
     ctx = canvas.getContext('2d', { alpha: false });
-    revealOn = !!d.reveal;
     applyColors(d.colors); applyResize(d);
   }
   if (d.type === 'reveal') { startReveal(d.x, d.y); addRipple(d.x, d.y, 1, REVEAL_SPEED); dirty = true; }
-  // dt in seconds from the main thread: a worker's clock has its own origin.
   if (d.type === 'tick')   render(Math.min(d.dt, 0.15));
   if (d.type === 'resize') { applyResize(d); invalidateBase(); }
   if (d.type === 'ripple') { addRipple(d.x, d.y, d.scale); dirty = true; }
   if (d.type === 'purge')  { rippleCount = 0; dirty = true; }
   if (d.type === 'image') {
     sourceMode = 'image'; currentImg = d.bitmap;
-    cachePixels(); fadeAge = 0; armReveal(); invalidateBase();
+    cachePixels(); armReveal(); invalidateBase();
   }
   if (d.type === 'field') {
     sourceMode = 'field'; currentImg = null; fieldVariant = d.variant || 'drift';
-    buildField(); fadeAge = 0; armReveal(); invalidateBase();
+    buildField(); armReveal(); invalidateBase();
   }
 };
 
 function applyColors(c) {
   if (!c) return;
   if (c.bg) colBg = c.bg;
-  if (Array.isArray(c.dots) && c.dots.length) colDots = c.dots;
+  if (c.shape) colShape = c.shape;
+  if (Array.isArray(c.cmy) && c.cmy.length === 3) colCmy = c.cmy;
 }
 
 function invalidateBase() {
@@ -135,28 +115,21 @@ function invalidateBase() {
   dirty = true; postReadyAfterRender = true;
 }
 
-/* Only a new source darkens the grid again — not a resize. Resetting on every
-   invalidation would blank an already-revealed field whenever the window
-   changed size, with nothing left to re-arm it. */
 function armReveal() {
-  if (!revealOn) return;
   revealDone = false; revealing = false; revealR = 0; revealAge = 0;
 }
 
 function startReveal(x, y) {
-  if (!revealOn || revealDone) return;
+  if (revealDone) return;
   revealX = x; revealY = y;
-  revealR = 0;
-  revealAge = 0;
+  revealR = 0; revealAge = 0;
   revealing = true;
-  // Far corner: the front has to clear the whole canvas before it is done.
   revealMax = Math.max(
     Math.hypot(x, y), Math.hypot(cssW - x, y),
     Math.hypot(x, cssH - y), Math.hypot(cssW - x, cssH - y)
   );
 }
 
-/** How lit a cell is: 0 ahead of the front, 1 behind it, soft across it. */
 function revealAt(idx) {
   if (revealDone) return 1;
   if (!revealing) return 0;
@@ -167,7 +140,16 @@ function revealAt(idx) {
 
 function applyResize(d) {
   cell = d.cell; half = cell * 0.5; cols = d.cols; rows = d.rows;
-  maxDotR = cell * 0.525;
+
+  // Shape size bounds:
+  // - Resting shapes sit between minDotR and maxDotR with generous square margin
+  // - Wave troughs ("dips") pinch shapes below minDotR down to dipMinR (still visible)
+  // - Wave crests expand shapes up to crestMaxR
+  dipMinR   = cell * 0.065;
+  minDotR   = cell * 0.15;
+  maxDotR   = cell * 0.28;
+  crestMaxR = cell * 0.44;
+
   ringWidth = 55 * cell / 16;
   ringSpeed = 333 * cell / 16;
   lutScale = LUT_N / ringWidth;
@@ -197,9 +179,28 @@ function buildCellCache() {
 
 function bandShape(lum) { return lum < 120 ? 0 : lum < 170 ? 1 : 2; }
 
-/* Tone: random per cell, independent of size and shape. Picked once per
-   cell (when the source is cached), so the grid doesn't flicker. */
-function randomTone() { return (rand() * colDots.length) | 0; }
+/**
+ * Assign one of the 3 pure CMY fills (0=Cyan, 1=Magenta, 2=Yellow) using
+ * normalized subtractive channels + 4x4 ordered Bayer dithering so
+ * neighboring tiles alternate dynamically across all 3 inks.
+ */
+function rgbToCmyDithered(r, g, b, col, row) {
+  const dither = (BAYER4[((row & 3) << 2) | (col & 3)] - 0.5) * 0.55;
+
+  let c = 1 - r / 255;
+  let m = 1 - g / 255;
+  let y = 1 - b / 255;
+
+  // Normalize out the shared gray component so pure C, M, Y inks stay vivid
+  const minCmy = Math.min(c, m, y);
+  c = (c - minCmy) + dither;
+  m = (m - minCmy) + dither * 0.85;
+  y = (y - minCmy) + dither * 0.7;
+
+  if (c >= m && c >= y) return 0;
+  if (m >= c && m >= y) return 1;
+  return 2;
+}
 
 function cachePixels() {
   const ofc = new OffscreenCanvas(cols, rows), ofCtx = ofc.getContext('2d', { alpha: false });
@@ -211,41 +212,33 @@ function cachePixels() {
   const raw = ofCtx.getImageData(0, 0, cols, rows).data, n = cols * rows;
   cachedLum = new Float32Array(n);
   cachedShape = new Uint8Array(n);
-  cachedTone = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    const p = i << 2, lum = 0.21 * raw[p] + 0.72 * raw[p + 1] + 0.07 * raw[p + 2];
-    cachedLum[i] = lum;
-    cachedShape[i] = bandShape(lum);
-    cachedTone[i] = randomTone();
+  cachedCmy = new Uint8Array(n);
+  for (let row = 0; row < rows; row++) {
+    const rowBase = row * cols;
+    for (let col = 0; col < cols; col++) {
+      const i = rowBase + col;
+      const p = i << 2;
+      const r = raw[p], g = raw[p + 1], b = raw[p + 2];
+      const lum = 0.21 * r + 0.72 * g + 0.07 * b;
+      cachedLum[i] = lum;
+      cachedShape[i] = bandShape(lum);
+      cachedCmy[i] = rgbToCmyDithered(r, g, b, col, row);
+    }
   }
 }
 
-/**
- * Procedural luminance field — the intro source.
- *
- *   uniform  every cell the same size, glyph picked per cell. An even grid
- *            that only moves when a ripple passes. This is the intro.
- *   drift    summed sines plus a vignette: a halftone gradient.
- *   flat     the drift pattern without the vignette.
- *
- * `uniform` cannot take its glyph from luminance the way the other two do —
- * one luminance would mean one shape — so it assigns glyphs directly, which
- * is what puts squares, circles and triangles in the same even field.
- */
 function buildField() {
   if (!cols || !rows) return;
   const n = cols * rows;
   cachedLum = new Float32Array(n);
   cachedShape = new Uint8Array(n);
-  cachedTone = new Uint8Array(n);
+  cachedCmy = new Uint8Array(n);
 
   if (fieldVariant === 'uniform') {
     for (let i = 0; i < n; i++) {
-      // ~50% of the cell filled at rest, as in the AOE preview's grid.
-      // Ripples push this toward 255, which is the wave.
-      cachedLum[i] = 122;
+      cachedLum[i] = 128;
       cachedShape[i] = (rand() * 3) | 0;
-      cachedTone[i] = randomTone();
+      cachedCmy[i] = (rand() * 3) | 0;
     }
     return;
   }
@@ -265,13 +258,14 @@ function buildField() {
       v = v * 0.5 + 0.5;
 
       const vig = flat ? 1 : 1 - Math.min(1, nx * nx * 2.1 + ny * ny * 3.1);
-
       let lum = (0.34 + 0.66 * v) * (0.30 + 0.70 * vig) * 255;
       if (lum > 255) lum = 255;
 
-      cachedLum[rowBase + col] = lum;
-      cachedShape[rowBase + col] = bandShape(lum);
-      cachedTone[rowBase + col] = randomTone();
+      const dither = BAYER4[((row & 3) << 2) | (col & 3)];
+      const idx = rowBase + col;
+      cachedLum[idx] = lum;
+      cachedShape[idx] = bandShape(lum);
+      cachedCmy[idx] = ((v * 2.4 + dither * 0.9) | 0) % 3;
     }
   }
 }
@@ -289,19 +283,70 @@ function addRipple(x, y, scale, speed) {
   rippleBuf[b + 12] = speed > 0 ? speed : 1;
 }
 
-function pushDot(idx, dotR, s, t) {
+function resetBatches() {
+  triN = cirN = sqrN = 0;
+  tileCounts[0] = tileCounts[1] = tileCounts[2] = 0;
+}
+
+/**
+ * Compute shape radius from resting luminance + wave boost:
+ * - At rest (boost === 0): maps [0..255] -> [minDotR..maxDotR]
+ * - On crests (boost > 0): expands above resting size up to crestMaxR
+ * - On dips   (boost < 0): compresses below minDotR down to dipMinR (still visible)
+ */
+function computeDotRadius(baseLum, boost, lit) {
+  const restR = minDotR + (maxDotR - minDotR) * (baseLum * (1 / 255));
+  let r;
+  if (boost > 0) {
+    const t = Math.min(1, boost * (1 / 190));
+    r = restR + (crestMaxR - restR) * t;
+  } else if (boost < 0) {
+    const t = Math.min(1, -boost * (1 / 140));
+    r = restR - (restR - dipMinR) * t;
+  } else {
+    r = restR;
+  }
+  return r * lit;
+}
+
+/**
+ * Shift the tile's CMY channel along active wave crests and dips so the
+ * ripple reads with vivid chromatic contrast as it travels across the grid.
+ */
+function waveCmy(baseCmy, boost) {
+  if (boost > 32) return (baseCmy + 1) % 3;
+  if (boost < -28) return (baseCmy + 2) % 3;
+  return baseCmy;
+}
+
+/**
+ * Mutate glyph shape deterministically along strong wave crests/dips.
+ */
+function waveShape(idx, baseShape, boost) {
+  const mag = boost < 0 ? -boost : boost;
+  if (mag > 45) {
+    const shift = ((idx * 7 + (mag * 0.05 | 0)) % 2) + 1;
+    return (baseShape + shift) % 3;
+  }
+  return baseShape;
+}
+
+function pushCell(idx, dotR, s, cmyIdx) {
   const cx = cachedCX[idx], cy = cachedCY[idx];
-  if (s === 0)      { triBuf[triN++] = cx; triBuf[triN++] = cy; triBuf[triN++] = dotR; triBuf[triN++] = t; }
-  else if (s === 1) { cirBuf[cirN++] = cx; cirBuf[cirN++] = cy; cirBuf[cirN++] = dotR; cirBuf[cirN++] = t; }
-  else              { sqrBuf[sqrN++] = cx; sqrBuf[sqrN++] = cy; sqrBuf[sqrN++] = dotR; sqrBuf[sqrN++] = t; }
+
+  const tBuf = tileBufs[cmyIdx];
+  let tn = tileCounts[cmyIdx];
+  tBuf[tn++] = cx - half;
+  tBuf[tn++] = cy - half;
+  tileCounts[cmyIdx] = tn;
+
+  if (dotR < 0.25) return;
+  if (s === 0)      { triBuf[triN++] = cx; triBuf[triN++] = cy; triBuf[triN++] = dotR; }
+  else if (s === 1) { cirBuf[cirN++] = cx; cirBuf[cirN++] = cy; cirBuf[cirN++] = dotR; }
+  else              { sqrBuf[sqrN++] = cx; sqrBuf[sqrN++] = cy; sqrBuf[sqrN++] = dotR; }
 }
 
-/* A passing ripple darkens the dots it lifts, so the wave reads. */
-function toneAt(idx, boost) {
-  return (boost > 0 && rand() < boost * 0.02) ? 0 : cachedTone[idx];
-}
-
-function collectCells(fade, useBoosts) {
+function collectCells(useBoosts) {
   for (let row = 0; row < rows; row++) {
     const rowBase = row * cols;
     for (let col = 0; col < cols; col++) {
@@ -309,15 +354,10 @@ function collectCells(fade, useBoosts) {
       const lit = revealAt(idx);
       if (lit === 0) continue;
       const boost = useBoosts ? boostBuf[idx] : 0;
-      // The boost is scaled too, so a ripple cannot light cells the front has
-      // not reached yet and run ahead of its own wave.
-      let lum = (cachedLum[idx] * fade + boost) * lit;
-      if (lum < LUM_SKIP) continue;
-      if (lum > 255) lum = 255;
-      const dotR = maxDotR * lum * (1 / 255);
-      if (dotR < 0.15) continue;
-      const s = (boost > 0 && rand() < boost * 0.025) ? (rand() * 3) | 0 : cachedShape[idx];
-      pushDot(idx, dotR, s, toneAt(idx, boost));
+      const dotR = computeDotRadius(cachedLum[idx], boost, lit);
+      const s = waveShape(idx, cachedShape[idx], boost);
+      const cmy = waveCmy(cachedCmy[idx], boost);
+      pushCell(idx, dotR, s, cmy);
     }
   }
 }
@@ -327,28 +367,39 @@ function stamp(idx) {
   visitedBuf[idx] = 1;
   const boost = boostBuf[idx];
   if (!boost) return;
-  if (boost < 0) {
-    ctx.rect(cachedCX[idx] - half, cachedCY[idx] - half, cell, cell);
+
+  const lit = revealAt(idx);
+  if (lit === 0) {
+    ctx.fillStyle = colBg;
+    ctx.fillRect(cachedCX[idx] - half, cachedCY[idx] - half, cell, cell);
     return;
   }
-  let lum = (cachedLum[idx] + boost) * revealAt(idx);
-  if (lum > 255) lum = 255;
-  if (lum < LUM_SKIP) return;
-  const dotR = maxDotR * lum * (1 / 255);
-  if (dotR < 0.15) return;
-  const s = (rand() < boost * 0.025) ? (rand() * 3) | 0 : cachedShape[idx];
-  pushDot(idx, dotR, s, toneAt(idx, boost));
+
+  const dotR = computeDotRadius(cachedLum[idx], boost, lit);
+  const s = waveShape(idx, cachedShape[idx], boost);
+  const cmy = waveCmy(cachedCmy[idx], boost);
+  pushCell(idx, dotR, s, cmy);
 }
 
-/* One path per tone and glyph family: tones × 3 fills per frame, however
-   many dots. Sets its own fill colours. */
+/* 3 CMY fill passes for the square grid + 3 black glyph passes = 6 fill() calls max */
 function drawPasses(c) {
-  for (let t = 0; t < colDots.length; t++) {
-    c.fillStyle = colDots[t];
-
+  for (let k = 0; k < 3; k++) {
+    const count = tileCounts[k];
+    if (!count) continue;
+    const buf = tileBufs[k];
+    c.fillStyle = colCmy[k];
     c.beginPath();
-    for (let i = 0; i < triN; i += DOT) {
-      if (triBuf[i + 3] !== t) continue;
+    for (let i = 0; i < count; i += 2) {
+      c.rect(buf[i], buf[i + 1], cell, cell);
+    }
+    c.fill();
+  }
+
+  c.fillStyle = colShape;
+
+  if (triN) {
+    c.beginPath();
+    for (let i = 0; i < triN; i += GLYPH) {
       const cx = triBuf[i], cy = triBuf[i + 1], r = triBuf[i + 2];
       c.moveTo(cx, cy - r);
       c.lineTo(cx + r * 0.866, cy + r * 0.5);
@@ -356,10 +407,11 @@ function drawPasses(c) {
       c.closePath();
     }
     c.fill();
+  }
 
+  if (cirN) {
     c.beginPath();
-    for (let i = 0; i < cirN; i += DOT) {
-      if (cirBuf[i + 3] !== t) continue;
+    for (let i = 0; i < cirN; i += GLYPH) {
       const cx = cirBuf[i], cy = cirBuf[i + 1], r = cirBuf[i + 2],
             rh = r * 0.5, r87 = r * 0.866;
       c.moveTo(cx + r, cy);
@@ -371,19 +423,18 @@ function drawPasses(c) {
       c.closePath();
     }
     c.fill();
+  }
 
+  if (sqrN) {
     c.beginPath();
-    for (let i = 0; i < sqrN; i += DOT) {
-      if (sqrBuf[i + 3] !== t) continue;
-      const cx = sqrBuf[i], cy = sqrBuf[i + 1], s = sqrBuf[i + 2] * 0.88;
+    for (let i = 0; i < sqrN; i += GLYPH) {
+      const cx = sqrBuf[i], cy = sqrBuf[i + 1], s = sqrBuf[i + 2] * 0.85;
       c.rect(cx - s, cy - s, s + s, s + s);
     }
     c.fill();
   }
 }
 
-/* The settled grid is painted once into an offscreen bitmap; after that only
-   the cells a live ripple touches are redrawn on top of that blit. */
 function scheduleBaseCanvas() {
   if (buildingBase || baseValid) return;
   buildingBase = true;
@@ -391,19 +442,17 @@ function scheduleBaseCanvas() {
     if (!cachedLum) { buildingBase = false; return; }
     baseCanvas = new OffscreenCanvas(canvas.width, canvas.height);
     const bCtx = baseCanvas.getContext('2d', { alpha: false });
-    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);  // cached at device resolution too
+    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bCtx.fillStyle = colBg;
     bCtx.fillRect(0, 0, cssW, cssH);
-    triN = cirN = sqrN = 0;
-    collectCells(1, false);
+    resetBatches();
+    collectCells(false);
     drawPasses(bCtx);
     baseValid = true; buildingBase = false; dirty = true;
   }, 0);
 }
 
 function computeBoosts() {
-  // Only the live grid. The buffers are sized for the worst case the
-  // layout allows, which is ~17x the cells any real viewport uses.
   boostBuf.fill(0, 0, cols * rows);
   for (let ri = 0; ri < rippleCount; ri++) {
     const rb = ri * RIPPLE_STRIDE;
@@ -452,7 +501,6 @@ function render(dt) {
     return;
   }
 
-  // Age the ripples, compacting the live ones to the front of the buffer.
   let write = 0;
   for (let i = 0; i < rippleCount; i++) {
     const rb = i * RIPPLE_STRIDE, age = rippleBuf[rb + 3] + dt,
@@ -471,40 +519,27 @@ function render(dt) {
     rippleBuf[wb + 8] = Math.min(cols - 1, Math.ceil((gx + out) / cell));
     rippleBuf[wb + 9] = Math.max(0, Math.floor((gy - out) / cell));
     rippleBuf[wb + 10] = Math.min(rows - 1, Math.ceil((gy + out) / cell));
-    // carried along as live ripples compact forward
     rippleBuf[wb + 11] = amp;
     rippleBuf[wb + 12] = spd;
     write++;
   }
   rippleCount = write;
 
-  // In reveal mode the front replaces the timed crossfade entirely.
-  fadeAge += dt;
-  const fade = revealOn ? 1 : Math.min(1, fadeAge * 1000 / FADE_MS);
-
   if (revealing) {
-    // Same speed and the same easing as the ripple that started it, so the
-    // front stays under the crest the whole way instead of drifting ahead.
     revealAge += dt;
     revealR += ringSpeed * REVEAL_SPEED * glide(revealAge) * dt;
     if (revealR >= revealMax + ringWidth) { revealing = false; revealDone = true; }
   }
 
-  // Caching the settled grid before the front has cleared would bake a
-  // half-lit field into the base bitmap.
-  if (fade >= 1 && revealDone && !baseValid && !buildingBase) scheduleBaseCanvas();
-  dirty = rippleCount > 0 || fade < 1 || revealing;
+  if (revealDone && !baseValid && !buildingBase) scheduleBaseCanvas();
+  dirty = rippleCount > 0 || revealing;
 
   if (baseValid) {
-    // Destination given in CSS px: the context scale maps it back to the
-    // bitmap's real size, so the cached layer lands 1:1 rather than doubled.
     ctx.drawImage(baseCanvas, 0, 0, cssW, cssH);
     if (rippleCount > 0) {
       computeBoosts();
       visitedBuf.fill(0, 0, cols * rows);
-      triN = cirN = sqrN = 0;
-      ctx.fillStyle = colBg;
-      ctx.beginPath();
+      resetBatches();
       for (let ri = 0; ri < rippleCount; ri++) {
         const rb = ri * RIPPLE_STRIDE;
         const rx = rippleBuf[rb], ry = rippleBuf[rb + 1];
@@ -528,15 +563,14 @@ function render(dt) {
           }
         }
       }
-      ctx.fill();
       drawPasses(ctx);
     }
   } else {
     ctx.fillStyle = colBg;
     ctx.fillRect(0, 0, cssW, cssH);
-    triN = cirN = sqrN = 0;
+    resetBatches();
     if (rippleCount > 0) computeBoosts();
-    collectCells(fade, rippleCount > 0);
+    collectCells(rippleCount > 0);
     drawPasses(ctx);
   }
 

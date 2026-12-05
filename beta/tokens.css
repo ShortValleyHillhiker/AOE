@@ -1,3 +1,11 @@
+:root {
+    --canvas_bg: #161513;
+    --canvas_dot: #000000;
+    --canvas_c: #00aeef;
+    --canvas_m: #ec008c;
+    --canvas_y: #fff200;
+}
+
 /* tokens.css - the type scale, the spacing scale and the few shared metrics.
    Everything here is a value with no opinion about where it is used.
 

@@ -731,6 +731,25 @@ html.is-cover .header-logo {
 		visibility: visible;
 	}
 
+	/* Both panels are the whole viewport with their content pinned to one
+	   end of it, so most of each is empty air. With the menu up they are
+	   stacked at the same depth and the details are the later of the two,
+	   which puts their empty air over every link in the menu - it was
+	   taking the taps meant for the links, and the scrim below never heard
+	   the tap that closes the overlay. So with the menu up the panels are
+	   air: the chips take their own taps from the rule that gives every chip
+	   its clicks, and the details keep theirs on the parts you can write to.
+	   The contact panel opened on its own is untouched by this - up there it
+	   is the thing on screen, not a passenger. */
+	html.is-nav-open .header-nav,
+	html.is-nav-open .overlay-contact {
+		pointer-events: none;
+	}
+
+	html.is-nav-open .overlay-contact a {
+		pointer-events: auto;
+	}
+
 	.header-nav {
 		position: fixed;
 		z-index: 1;
@@ -756,17 +775,20 @@ html.is-cover .header-logo {
 		gap: var(--space-1);
 	}
 
-	/* in the overlay a link is still a chip, just set much larger, and it
-	   keeps its white fill against the dark. The square scales with the type
-	   in here: at 1.2em it is the line box, so it fills the chip edge to edge
-	   the way it fills the header chip. The colours go through the tokens, so
-	   hover can still take the chip over to the item colour. */
+	/* In the overlay a link is still a chip, just set much larger, and it
+	   keeps its white fill against the dark. It is sized the way the header
+	   chip is: one height token that is both the box and the mark square, so
+	   the square cannot come out a rectangle. The only difference is that
+	   here the height is in em, so it scales with the overlay's own type
+	   rather than the header's - 1.6em of it lands on the same 38px the
+	   header chip stands at. The gap and the trailing padding keep the share
+	   of that height the header's keep. The colours go through the tokens,
+	   so hover can still take the chip over to the item colour. */
 	.header-nav .nav-wrapper {
-		--mark_box: 1.2em;
-		--mark_gap: .4em;
+		--nav_block: 1.6em;
+		--mark_gap: .6em;
 		--nav_bg: var(--color_paper);
 		--nav_fg: var(--color_ink);
-		min-block-size: auto;
 		padding-inline-end: .6em;
 		font-size: var(--fs-7);
 		line-height: var(--lh-tight);

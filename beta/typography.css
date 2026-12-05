@@ -34,7 +34,7 @@ html {
 	/* The headings' one weight. Condensed at 600 has the presence a heading
 	   needs without going to 700, which at these sizes closes the counters up
 	   and starts to look like a price tag. */
-	--display_weight: 600;
+	--display_weight: 500;
 
 	font-family: var(--font-mono);
 	font-weight: 400;

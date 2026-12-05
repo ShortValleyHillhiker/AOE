@@ -7,9 +7,9 @@
  * nothing needs measuring), no Lenis.
  *
  * Nothing here hardcodes a colour. --canvas_bg is read off the canvas
- * element's own computed background and the dot tones off --canvas_dot,
- * --canvas_dot-2 and --canvas_dot-3 (see tokens.css). Change a token
- * and the field follows on the next load.
+ * element's own computed background, --canvas_dot sets the black glyph ink,
+ * and --canvas_c / --canvas_m / --canvas_y optionally override the CMY fills
+ * (see tokens.css). Change a token and the field follows on the next load.
  *
  * CSP-safe: no inline script, no innerHTML, styles only via the CSSOM.
  */
@@ -77,14 +77,13 @@ function tokenColor(name, fallback) {
 
 function canvasColors(canvas) {
   return {
-    // The canvas's own background, not its parent's. Reading the parent is
-    // what gave the worker a transparent black to draw on in the original,
-    // and the field came out inverted.
-    bg: toHex(getComputedStyle(canvas).backgroundColor, '#ffdd00'),
-    // Every dot tone the CSS defines: one by default, up to three.
-    dots: ['--canvas_dot', '--canvas_dot-2', '--canvas_dot-3']
-      .filter((name, i) => i === 0 || getComputedStyle(root).getPropertyValue(name).trim())
-      .map((name) => tokenColor(name, '#241ed2')),
+    bg: toHex(getComputedStyle(canvas).backgroundColor, '#161513'),
+    shape: tokenColor('--canvas_dot', '#000000'),
+    cmy: [
+      tokenColor('--canvas_c', '#00aeef'),
+      tokenColor('--canvas_m', '#ec008c'),
+      tokenColor('--canvas_y', '#fff200'),
+    ],
   };
 }
 
@@ -111,20 +110,20 @@ export function initDotGrid(canvas) {
     ...layoutFor(w, h),
   }, [offscreen]);
 
-  /* Source. data-variant picks the procedural field: 'drift' (default),
-     'uniform' or 'flat'. Setting data-image on the canvas samples a bitmap
-     instead and falls back to the field if it fails to load — that needs a
-     CORS-enabled host and a CSP img-src entry, so it is off here. */
+  /* Source. data-image samples a bitmap (or falls back to Lorem Picsum when
+     omitted) and falls back to the procedural field if loading fails. */
   const variant = canvas.dataset.variant || 'drift';
   const fallback = () => post({ type: 'field', variant });
-  if (canvas.dataset.image) {
-    const img = new Image();
-    img.crossOrigin = 'anonymous'; // the worker reads pixels back
-    img.onload = () =>
-      createImageBitmap(img).then((bitmap) => post({ type: 'image', bitmap }, [bitmap]), fallback);
-    img.onerror = fallback;
-    img.src = canvas.dataset.image;
-  } else fallback();
+  const imageSrc =
+    canvas.dataset.image ||
+    `https://picsum.photos/1200/800?random=${Date.now()}`;
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous'; // the worker reads pixels back
+  img.onload = () =>
+    createImageBitmap(img).then((bitmap) => post({ type: 'image', bitmap }, [bitmap]), fallback);
+  img.onerror = fallback;
+  img.src = imageSrc;
 
   /* Heartbeat. Runs on frame time, so it stops whenever frames stop. */
   const autoRipple = !reduceMotion;
