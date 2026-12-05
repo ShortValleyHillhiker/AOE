@@ -1,0 +1,170 @@
+/* tokens.css - the type scale, the spacing scale and the few shared metrics.
+   Everything here is a value with no opinion about where it is used.
+
+   It all sits in @layer tokens on purpose: layered rules lose to unlayered
+   ones whatever the load order, so any file after this one can override a
+   token with a plain `html { ... }` block and win. That is the only reason
+   the layer exists - there is just the one.
+
+   The scale is declared three times over. The first block is the floor, the
+   second is the step up past 48em, and the @supports block replaces both
+   with a fluid ratio wherever progress() is available - which is what
+   actually runs in a current browser. Keep all three: the first two are the
+   fallback, and they are what a browser without progress() gets.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ─── the breakpoints ────────────────────────────────────────────────────────
+   Media queries cannot read a custom property, so these cannot be tokens. They
+   are written out here instead, because the set is small enough to learn and
+   there is no other place it is visible all at once. em in a media query is
+   always 16px - it does not follow the root font-size.
+
+      33em    528px   the about grid goes to one column
+      40em    640px   services leaves the single-column stack
+      45em    720px   the posts grid starts stepping
+      48em    768px   THE ONE THAT MATTERS - the nav leaves the overlay and
+                      becomes the header row. Also the type scale's step up.
+      51.25em 820px   the case grid pairs up
+      64em   1024px   services goes to three columns; posts to its full layout
+      90em   1440px   the wide setting: statement and services open out
+
+   Only 48em is a real device boundary; the rest are where a particular layout
+   stops working, which is why they are not round. Changing one changes the
+   page at that width, so they are left exactly as they were found.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+@layer tokens {
+
+	/* the floor */
+	html {
+		--fs-1: 0.8125rem;
+		--fs-2: 0.875rem;
+		--fs-3: 1rem;
+		--fs-4: 1.125rem;
+		--fs-5: 1.3125rem;
+		--fs-6: 1.4375rem;
+		--fs-7: 1.625rem;
+		--fs-8: 1.8125rem;
+
+		--space-1: 0.625rem;
+		--space-2: 0.875rem;
+		--space-3: 1.4375rem;
+	}
+
+	/* one step up */
+	@media (width > 48em) {
+		html {
+			--fs-1: 0.9375rem;
+			--fs-2: 1.125rem;
+			--fs-3: 1.375rem;
+			--fs-4: 1.625rem;
+			--fs-5: 2rem;
+			--fs-6: 2.375rem;
+			--fs-7: 2.8125rem;
+			--fs-8: 3.375rem;
+
+			--space-1: 0.5rem;
+			--space-2: 1rem;
+			--space-3: 2rem;
+		}
+	}
+
+	/* the real scale: one ratio, raised to a step per size, rounded to the
+	   pixel so nothing lands on a half. --p is the viewport's progress from
+	   375px to 1440px, and both the base size and the ratio ride on it, so
+	   the scale opens up as the page widens rather than only scaling. */
+	@supports (opacity: progress(1px, 0px, 1px)) {
+		html {
+			--p: progress(100vw, 375px, 1440px);
+			--base: calc(1rem + 0.14rem * var(--p));
+			--type-ratio: calc(1.125 + 0.075 * progress(100vw, 375px, 768px));
+			--type-base: calc(var(--base) * (0.9 + 0.1 * var(--p)));
+
+			--fs-1: round(var(--type-base) * pow(var(--type-ratio), -1), 1px);
+			--fs-2: round(var(--type-base), 1px);
+			--fs-3: round(var(--type-base) * pow(var(--type-ratio), 1), 1px);
+			--fs-4: round(var(--type-base) * pow(var(--type-ratio), 2), 1px);
+			--fs-5: round(var(--type-base) * pow(var(--type-ratio), 3), 1px);
+			--fs-6: round(var(--type-base) * pow(var(--type-ratio), 4), 1px);
+			--fs-7: round(var(--type-base) * pow(var(--type-ratio), 5), 1px);
+			--fs-8: round(var(--type-base) * pow(var(--type-ratio), 6), 1px);
+
+			--space-1: round(var(--base) * pow(var(--type-ratio), -4), 1px);
+			--space-2: round(var(--base) * pow(var(--type-ratio), -1), 1px);
+			--space-3: round(var(--base) * pow(var(--type-ratio), 3), 1px);
+		}
+	}
+
+	html {
+		/* The font stacks are not here - they are in typography.css, with the
+		   rules that use them. What is here is the metrics those rules share.
+
+		   These were tuned for a page set entirely in mono. The headings are
+		   condensed sans now, which is a narrower face, so both the leading
+		   and the tracking come in: a condensed face needs less of each to
+		   read as tight, and the old values applied to it look squeezed. */
+		--lh-tight: 1.1;
+		--lh-body: 1.5;
+		/* body copy in mono, which wants more air than either of the above */
+		--lh-mono: 1.6;
+		--track-tight: -0.012em;
+		--track-snug: -0.006em;
+		/* headings hold a shorter line than body copy */
+		--measure-h: 42ch;
+		--measure: 64ch;
+
+		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+		/* how far INTO the viewport an element has to come before reveal.js
+		   releases it. Read by reveal.js, not by any rule here. */
+		--reveal-offset: 150px;
+		--hover: 0.4s ease;
+
+		/* the chip is the header's unit: the nav links, the logo plate and the
+		   toggle are all one chip tall, and --gutter is the margin they sit in */
+		--gutter: var(--space-2);
+		--chip: round(var(--space-2) * 3.2, 1px);
+		--chip-pad: round(var(--space-2) * 0.75, 1px);
+	}
+
+	/* ─── palette ────────────────────────────────────────────────────────────
+	   CMYK: four process colours and the paper they print on. Process (SWOP)
+	   values rather than the sRGB primaries - #0ff and #f0f are screen colours
+	   no press makes, and beside a real yellow they read as neon rather than
+	   as ink. Every surface on the page comes out of these.
+	   ──────────────────────────────────────────────────────────────────────── */
+
+	html {
+		--process_cyan: #00aeef;
+		--process_magenta: #ec008c;
+		--process_yellow: #fff200;
+		--process_key: #1c1c1c;
+
+		--color_ink: var(--process_key);
+		--color_paper: #fff;
+		/* neutral, not warm: there is no warmth left in the palette for a stone
+		   grey to agree with */
+		--color_placeholder: #e8e8e8;
+
+		/* one process colour per nav mark - three marks, three colours, so the
+		   set is the palette rather than a selection from it. The shape inside
+		   each chip is the same hue dropped into the ink, so the pair is always
+		   derived rather than hand-picked. */
+		--color_mark-circle: var(--process_magenta);
+		--color_mark-triangle: var(--process_yellow);
+		--color_mark-square: var(--process_cyan);
+
+		/* the intro field. Cyan is the one process colour that works as a ground:
+		   magenta at this size is a wall, and yellow cannot carry ink dots. */
+		--intro_bg: var(--process_cyan);
+
+		/* the dot grid. canvas.js reads these - the background off the canvas
+		   element's own computed style, the dot tones off these names directly.
+		   Only --canvas_dot is required; define -2 and -3 and every cell picks
+		   one of the three tones, undefine them and it falls back to the one. */
+		--canvas_bg: var(--intro_bg);
+		--canvas_dot: var(--color_ink);
+		/* --canvas_dot-2: ...; */
+		/* --canvas_dot-3: ...; */
+		--canvas_reveal: 1400ms;
+	}
+}

@@ -122,7 +122,8 @@ document
     [...el.children].forEach((child, i) => child.style.setProperty("--i", i));
   });
 
-document.querySelectorAll("[data-reveal]").forEach((el) => {
+// header reveals are driven by the overlay opening, not by scroll
+document.querySelectorAll("[data-reveal]:not(header *)").forEach((el) => {
   const selector = el.dataset.revealTrigger;
   const trigger =
     (selector && (el.closest(selector) || document.querySelector(selector))) || el;

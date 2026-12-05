@@ -1,0 +1,739 @@
+/* sections.css - the regions of the page, in the order you scroll them.
+
+   The sticky CTA underneath, the about grid, the intro canvas and its drift,
+   the statement sheet, the services register, and the two image grids.
+
+   Loads after header.css and before reveal.css - see the note there; the three
+   files were one components.css and the order between them is load-bearing.
+   ────────────────────────────────────────────────────────────────── */
+
+/* ─── cta ─────────────────────────────────────────────────────────────────── */
+
+.cta-wrapper {
+	display: grid;
+	gap: clamp(1.75rem, 5vh, 3rem);
+}
+
+/* a short measure makes it a block of type rather than a wide line */
+.cta-wrapper>h1 {
+	max-inline-size: 16ch;
+	text-wrap: balance;
+}
+
+.cta-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--nav_gap);
+	padding-block-start: clamp(1.25rem, 3vh, 2rem);
+}
+
+/* ─── about: swiss column grid ──────────────────────────────────────────────
+   A 12-column field. The heading takes columns 1-9, and the body steps in to
+   column 7 on a second row, so the two blocks overlap in the middle columns
+   without ever lining up - the asymmetry is the whole point, so every child
+   is placed by hand rather than left to auto-placement.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.about {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: var(--layout_space);
+	row-gap: clamp(2.5rem, 7vw, 6rem);
+	align-items: start;
+}
+
+.about>h2 {
+	grid-column: 1 / span 9;
+	grid-row: 1;
+	/* the grid span is the measure here; the 42ch heading cap would cut in
+	   first and leave the last columns empty */
+	max-inline-size: none;
+}
+
+/* two text columns, one paragraph each: six columns in one measure would run
+   to ~90 characters a line, which is no longer type you can read in a block */
+.about-body {
+	grid-column: 7 / -1;
+	grid-row: 2;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: var(--layout_space);
+	row-gap: 1em;
+	align-items: start;
+}
+
+.about-body>p {
+	max-inline-size: none;
+}
+
+/* The way on goes in the left half of row two - the half the body vacates by
+   starting at column 7. So the row reads as one composition with weight on
+   both sides, rather than a column of text with a button parked under it. */
+.about-more {
+	grid-column: 1 / span 4;
+	grid-row: 2;
+	align-self: start;
+}
+
+/* a nine-column heading stops holding a readable line somewhere around
+   860px, so below that the composition stacks: heading full width, then the
+   body - which keeps its two columns while they are still wide enough to be
+   type rather than a ladder of words */
+@media (width <= 64em) {
+	.about {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: clamp(1.25rem, 4vw, 2rem);
+	}
+
+	.about>h2,
+	.about-body,
+	.about-more {
+		grid-column: 1;
+	}
+
+	.about>h2 {
+		grid-row: 1;
+	}
+
+	.about-body {
+		grid-row: 2;
+		padding-block-start: clamp(1rem, 3vw, 2rem);
+	}
+
+	/* stacked, it is simply the last thing in the section */
+	.about-more {
+		grid-row: 3;
+	}
+}
+
+@media (width <= 48em) {
+	.about-body {
+		grid-template-columns: minmax(0, 1fr);
+		max-inline-size: 54ch;
+	}
+}
+
+/* ─── intro canvas: the dot grid ──────────────────────────────
+   A field of triangles, circles and squares - the nav marks' own vocabulary -
+   with its dot sizes taken from a luminance map and ripples travelling
+   through it. Drawn in a worker on an OffscreenCanvas (canvas.js hands over
+   the size and the colours and keeps the beat; dotgrid.worker.js draws).
+
+   display: block because the reset only covers img/picture/svg, and an inline
+   canvas sits on a text baseline - which leaves a sliver of the pane showing
+   under it and makes the pane taller than it should be.
+
+   Hidden until the worker has drawn its first frame and set [data-ready];
+   until then the flat --canvas_bg on the pane is what shows, so a browser
+   without OffscreenCanvas gets a plain red field rather than a transparent
+   hole.
+   ─────────────────────────────────────────────────────────── */
+
+.field {
+	display: block;
+	inline-size: 100%;
+	/* the whole pane rather than one viewport: the pane drifts up as you
+	   scroll, so a canvas one viewport tall would strand a dotless strip along
+	   the bottom edge at just the point the drift has run out */
+	block-size: calc(100svh + var(--canvas_drift));
+	background-color: var(--canvas_bg);
+	color: var(--canvas_dot);
+	opacity: 0;
+	transition: opacity var(--canvas_reveal) var(--ease-out);
+
+	/* The browser keeps the vertical scroll and the pinch; we only take what
+	   is left, which is the tap. canvas.js holds a touch until it lifts
+	   before rippling, so a swipe that starts on the canvas scrolls the page
+	   and leaves nothing behind it - not even the one mark at the start.
+	   pinch-zoom is listed because leaving it out would block zooming on a
+	   full-screen element, and no texture is worth that. */
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.field[data-ready] {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.field {
+		transition: none;
+	}
+}
+
+
+/* ─── intro canvas: a drift on scroll ──────────────────────────────
+   The canvas is pinned to the top of the viewport while the statement climbs
+   over it. Giving it a little travel of its own sets the two planes apart:
+   the canvas eases up, the statement passes it faster, and the section reads
+   with depth instead of as one flat pane. Small on purpose - it should be
+   felt rather than watched.
+   Driven by the scroll position rather than a listener, so it costs nothing
+   on the main thread; where the browser has no timeline the pane simply
+   sits still, which is why the height is not conditional on the animation.
+   ─────────────────────────────────────────────────────────────────── */
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.canvas-wrapper {
+			/* the whole drift is spent over the first screen of scrolling,
+			   which is exactly as long as the pane is pinned */
+			--canvas_drift-range: 0 100svh;
+
+			animation: canvas_drift linear both;
+			animation-timeline: scroll(root block);
+			animation-range: var(--canvas_drift-range);
+		}
+	}
+}
+
+@keyframes canvas_drift {
+	to {
+		translate: 0 calc(var(--canvas_drift) * -1);
+	}
+}
+
+/* the scrim the statement's two fade bands are masked with. A plain
+   linear-gradient ramps in a straight line, which reads as a hard edge at
+   both ends; these stops are an ease curve sampled into the gradient, so the
+   band arrives and leaves without a visible seam. Only the statement uses it. */
+:root {
+	--gradient_scrim: linear-gradient(to bottom,
+			rgb(0 0 0 / 0) 0%,
+			rgb(0 0 0 / .013) 8.1%,
+			rgb(0 0 0 / .049) 15.5%,
+			rgb(0 0 0 / .104) 22.5%,
+			rgb(0 0 0 / .175) 29%,
+			rgb(0 0 0 / .259) 35.3%,
+			rgb(0 0 0 / .352) 41.2%,
+			rgb(0 0 0 / .45) 47.1%,
+			rgb(0 0 0 / .55) 52.9%,
+			rgb(0 0 0 / .648) 58.8%,
+			rgb(0 0 0 / .741) 64.7%,
+			rgb(0 0 0 / .825) 71%,
+			rgb(0 0 0 / .896) 77.5%,
+			rgb(0 0 0 / .951) 84.5%,
+			rgb(0 0 0 / .987) 91.9%,
+			rgb(0 0 0) 100%);
+}
+
+/* ─── statement ───────────────────────────────────────────────────────────── */
+
+.statement {
+	position: relative;
+	z-index: 2;
+	clip-path: inset(0);
+	view-timeline: --statement_scroll block;
+}
+
+.statement::before,
+.statement::after {
+	--statement_scale-from: .5;
+	--statement_scale-to: 1;
+	content: "";
+	display: block;
+	inline-size: 100%;
+	block-size: 60svh;
+	background-color: var(--statement_fade-color);
+	mask-image: var(--gradient_scrim);
+	mask-position: bottom;
+	mask-repeat: no-repeat;
+	mask-size: 100% 100%;
+}
+
+.statement::before {
+	--statement_fade-color: var(--color_ink);
+	--statement_range: entry 50% exit 100%;
+	margin-bottom: -2px;
+}
+
+.statement::after {
+	--statement_fade-color: var(--color_paper);
+	--statement_range: entry 0% exit 50%;
+	position: absolute;
+	inset-block-end: 0;
+}
+
+.statement-wrapper {
+	position: relative;
+	min-block-size: 150svh;
+	background-color: var(--color_ink);
+}
+
+.statement-sentinel {
+	position: absolute;
+	inset-block-start: 25svh;
+	block-size: 1px;
+}
+
+.statement-heading {
+	position: fixed;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	padding: 1rem;
+	inline-size: 100%;
+	/* the type is set here, on the same box as the measure: ch resolves
+	   against this element's own font, so sizing the h1 instead would
+	   compute 60ch at the inherited body size and cut the line short */
+	font-family: var(--font-serif);
+	font-size: var(--fs-8);
+	max-inline-size: 60ch;
+	text-align: center;
+	translate: -50% -50%;
+}
+
+.statement-heading h1 {
+	/* The wrapper owns the type, so the h1 takes all of it from there. The
+	   family has to be said out loud: typography.css puts the display face on
+	   h1 itself, and a rule on the element beats anything inherited from a
+	   parent however specific that parent's selector is. This is the one
+	   heading on the site that is not in the display face. */
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: normal;
+	/* h1 carries a 42ch cap of its own; the wrapper owns the measure */
+	max-inline-size: none;
+	color: var(--color_paper);
+}
+
+@supports (animation-timeline: view()) {
+	.statement-wrapper {
+		view-timeline: --statement_solid block;
+	}
+
+	.statement-heading {
+		--statement_solid-range: cover 20svh cover 60svh;
+		animation: statement_solid linear both;
+		animation-timeline: --statement_solid;
+		animation-range: var(--statement_solid-range);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+
+		.statement::before,
+		.statement::after {
+			animation: statement_scale linear both;
+			animation-timeline: view();
+			animation-range: var(--statement_range, cover);
+		}
+
+		.statement-heading {
+			animation: statement_shift linear both, statement_solid linear both;
+			animation-timeline: --statement_scroll, --statement_solid;
+			animation-range: entry 0% exit 100%, var(--statement_solid-range);
+		}
+	}
+}
+
+@keyframes statement_scale {
+	from {
+		mask-size: 100% calc(var(--statement_scale-from) * 100%);
+	}
+
+	to {
+		mask-size: 100% calc(var(--statement_scale-to) * 100%);
+	}
+}
+
+@keyframes statement_shift {
+	from {
+		translate: -50% calc(-50% + 35svh);
+	}
+
+	to {
+		translate: -50% calc(-50% - 35svh);
+	}
+}
+
+@keyframes statement_solid {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+/* ─── services ─────────────────────────────────────────────────
+   Type, space and the grid - nothing else. The statement takes the top left
+   and does the selling; the three offers are equal thirds below it.
+   What moves is not the columns but where each one sits inside the band they
+   share: top, middle, foot. The step is held by alignment alone, so the
+   thirds stay true to the grid and the whitespace does the work - and it is
+   a different device from the posts grid, which insets its items by
+   percentage and drops them by hand.
+   The only colour is in the chips, which are the nav's own with their mark
+   square's colour brought up into the fill, so a service is recognisable
+   here by the same square that names it in the header.
+   ─────────────────────────────────────────────────────────────────── */
+
+/* The statement is sized by hand at each width rather than by one clamp:
+   what matters is not the number but how many lines it breaks into, and a
+   measure that reads well in three columns packs into four tight ones when
+   the page is wide. So the measure opens as the type grows, and the line
+   count stays roughly where it should. */
+.service-statement {
+	max-inline-size: none;
+	font-size: 2rem;
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.service-register {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: var(--layout_space);
+	row-gap: clamp(2.5rem, 6vw, 4rem);
+	padding-block-start: clamp(3rem, 9vw, 7rem);
+}
+
+.service-item {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	gap: var(--space-3);
+}
+
+/* stacked, the copy has the whole column and is set up a step to match -
+   the measure below is for the columns, where it is the column that is
+   narrow, and capping it here would only waste half the screen */
+.service-item_copy {
+	font-size: var(--fs-4);
+	line-height: var(--lh-body);
+	text-wrap: pretty;
+}
+
+.service-item_link {
+	align-self: end;
+}
+
+/* the chip wears its mark's colour as the fill, and the square inside it
+   turns over to the shade - the same inversion the nav plays on hover */
+.service-item .nav-wrapper {
+	--nav_bg: var(--mark_color);
+	--nav_fg: var(--color_ink);
+	--mark_bg: var(--mark_shade);
+	--mark_fg: var(--mark_color);
+
+	justify-self: start;
+}
+
+/* so hover turns it back the other way */
+.service-item a.nav-wrapper:hover {
+	--nav_bg: var(--color_paper);
+	--nav_fg: var(--color_ink);
+	--mark_bg: var(--mark_color);
+	--mark_fg: var(--mark_shade);
+}
+
+/* two columns is too few for a step, so the third drops to a row of its own
+   and the way on comes up beside it rather than below everything */
+@media (width >= 40em) {
+	.service-statement {
+		max-inline-size: 26ch;
+		font-size: 2.5rem;
+	}
+
+	.service-item_copy {
+		max-inline-size: 30ch;
+		font-size: var(--fs-2);
+	}
+}
+
+@media (width >= 40em) and (width < 64em) {
+	.service-register {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.service-item:nth-of-type(3) {
+		grid-row: 2;
+	}
+
+	.service-more {
+		grid-column: 2;
+		grid-row: 2;
+		align-self: end;
+	}
+}
+
+@media (width >= 64em) {
+	.service-register {
+		/* a band deep enough for the thirds to travel in, then a row of its
+		   own for the way on */
+		--service_band: clamp(12rem, 22vw, 19rem);
+
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-rows: minmax(var(--service_band), auto) auto;
+	}
+
+	.service-item {
+		grid-row: 1;
+	}
+
+	.service-item:nth-of-type(1) {
+		align-self: start;
+	}
+
+	.service-item:nth-of-type(2) {
+		align-self: center;
+	}
+
+	.service-item:nth-of-type(3) {
+		align-self: end;
+	}
+
+	.service-more {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.service-statement {
+		max-inline-size: 32ch;
+		font-size: 3rem;
+	}
+
+	/* a third of the page wide, the copy needs the size to match the column
+	   it sits in - at the three-column setting it reads as a caption */
+	.service-item_copy {
+		max-inline-size: 32ch;
+		font-size: var(--fs-3);
+	}
+}
+
+/* wide: the statement opens out to two lines and the copy takes another step
+   up, so the pair keeps its proportion instead of stranding in the width */
+@media (width >= 90em) {
+	.service-statement {
+		max-inline-size: 38ch;
+		font-size: 4rem;
+	}
+
+	.service-item_copy {
+		max-inline-size: 30ch;
+		font-size: var(--fs-4);
+	}
+}
+
+/* ─── case grid ───────────────────────────────────────────────────────────── */
+
+.case-grid_wrapper {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--layout_space);
+	padding-block-start: 2rem;
+}
+
+.case-grid_item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--layout_space);
+	grid-column: span var(--case-grid_span, 1);
+	aspect-ratio: var(--case-grid_ratio, 3 / 2);
+	align-self: end;
+}
+
+.case-grid_item>a,
+.posts-grid_item>a {
+	position: absolute;
+	inset: 0;
+}
+
+.case-grid_item img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	background-color: var(--color_placeholder);
+}
+.case-grid_item.double {
+	height: 100%;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+    justify-content: space-between;
+}
+
+.case-grid_item.double > .img-wrapper {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--layout_space);
+}
+.case-grid_item.double > .img-wrapper > img {
+	aspect-ratio: 4 / 5;
+}
+
+@media (width >= 45em) {
+	.case-grid_wrapper {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.case-grid_item:nth-child(1) {
+		--case-grid_ratio: 5 / 4;
+	}
+
+	.case-grid_item:nth-child(2) {
+		--case-grid_ratio: 4 / 5;
+	}
+
+	.case-grid_item:nth-child(3n + 3) {
+		--case-grid_ratio: 16 / 9;
+		--case-grid_span: 2;
+	}
+}
+
+/* ─── posts grid ──────────────────────────────────────────────────────────── */
+
+.posts-grid_wrapper {
+	--posts-grid_gutter: var(--layout_space);
+	--posts-grid_drop: clamp(2.875rem, 5vw, 5.5rem);
+
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-auto-flow: row dense;
+	gap: var(--posts-grid_drop) var(--posts-grid_gutter);
+}
+
+.posts-grid_item {
+	position: relative;
+	display: grid;
+	gap: var(--posts-grid_gutter);
+	align-content: start;
+}
+
+.posts-grid_item>img {
+	inline-size: 100%;
+	aspect-ratio: var(--posts-grid_ratio, 4 / 5);
+	max-block-size: 72svh;
+	object-fit: cover;
+	background-color: var(--color_placeholder);
+}
+
+.posts-grid_item>p {
+	font-weight: 500;
+	line-height: 1.12;
+	letter-spacing: 0.022em;
+	text-wrap: balance;
+}
+
+.posts-grid_item:nth-child(2) {
+	--posts-grid_ratio: 1 / 1;
+	margin-inline-start: 24%;
+}
+
+.posts-grid_item:nth-child(3) {
+	--posts-grid_ratio: 16 / 10;
+	margin-block-start: calc(var(--posts-grid_drop) * 0.5);
+}
+
+.posts-grid_item:nth-child(4) {
+	--posts-grid_ratio: 3 / 4;
+	margin-inline: 30%;
+}
+
+.posts-grid_item:nth-child(5) {
+	--posts-grid_ratio: 5 / 4;
+	margin-block-start: calc(var(--posts-grid_drop) * 0.7);
+	margin-inline-start: 12%;
+}
+
+@media (width > 33em) {
+	.posts-grid_wrapper {
+		grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+	}
+
+	.posts-grid_item:nth-child(1) {
+		margin-inline: 18%;
+	}
+
+	.posts-grid_item:nth-child(2) {
+		grid-column: 2;
+		--posts-grid_ratio: 5 / 6;
+		margin-block-start: calc(var(--posts-grid_drop) * 2.75);
+		margin-inline: 0;
+	}
+
+	.posts-grid_item:nth-child(3) {
+		grid-column: span 2;
+		margin-inline: 12%;
+	}
+
+	.posts-grid_item:nth-child(4) {
+		grid-column: 2;
+		--posts-grid_ratio: 1 / 1;
+		margin-block-start: calc(var(--posts-grid_drop) * 1.85);
+		margin-inline: 10%;
+	}
+
+	.posts-grid_item:nth-child(5) {
+		margin-block-start: calc(var(--posts-grid_drop) * 0.75);
+		margin-inline: 4% 6%;
+	}
+}
+
+@media (width > 51.25em) {
+	.posts-grid_wrapper {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.posts-grid_item:nth-child(1) {
+		grid-column: span 2;
+		margin-inline: 12%;
+	}
+
+	.posts-grid_item:nth-child(2) {
+		grid-column: 3;
+		margin-block-start: calc(var(--posts-grid_drop) * 1.8);
+	}
+
+	.posts-grid_item:nth-child(3) {
+		grid-column: 2 / span 2;
+		margin-block-start: calc(var(--posts-grid_drop) * 0.6);
+		margin-inline: 18% 0;
+	}
+
+	.posts-grid_item:nth-child(4) {
+		grid-column: 1;
+		margin-block-start: calc(var(--posts-grid_drop) * 1.2);
+		margin-inline: 0;
+	}
+
+	.posts-grid_item:nth-child(5) {
+		grid-column: span 2;
+		margin-block-start: calc(var(--posts-grid_drop) * 0.8);
+		margin-inline: 0;
+	}
+}
+
+@media (width > 64em) {
+	.posts-grid_wrapper {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+
+	.posts-grid_item {
+		margin-inline: 0;
+	}
+
+	.posts-grid_item:nth-child(2) {
+		grid-column: 4 / span 2;
+		--posts-grid_ratio: 16 / 10;
+		margin-block-start: calc(var(--posts-grid_drop) * 2.2);
+	}
+
+	.posts-grid_item:nth-child(3) {
+		grid-column: 2 / span 2;
+		--posts-grid_ratio: 3 / 4;
+		margin-block-start: calc(var(--posts-grid_drop) * 0.8);
+	}
+
+	.posts-grid_item:nth-child(4) {
+		grid-column: 5;
+		margin-block-start: calc(var(--posts-grid_drop) * 1.6);
+	}
+
+	.posts-grid_item:nth-child(5) {
+		margin-block-start: calc(var(--posts-grid_drop) * 1.2);
+	}
+}

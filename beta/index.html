@@ -1,136 +1,267 @@
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Document</title>
+<html lang="sv">
 
-		<link rel="stylesheet" href="reset.css" />
-		<link rel="stylesheet" href="style.css" />
-        <link rel="stylesheet" href="test.css">
-		<script src="reveal.js" defer></script>
-	</head>
-	<body>
-		<header>
-			<div class="header-wrapper">
-				<nav>
-					<ul>
-						<li><a href="#">Link</a></li>
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>AOE studio - Reklam- och designbyrå</title>
+
+	<!-- Two families, four cuts, nothing spare. Mono 400 is body copy and
+	     500 is the one place it is emphasised; Condensed 600 is every
+	     heading, with 500 fetched as the lighter option to tune against.
+	     No italics anywhere on the page, so none are requested. -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+
+	<!-- Load order is the cascade here; nothing uses @import and only tokens.css
+	     is layered. reset first, then the tokens everything reads, then the page
+	     scaffold, then the components in the order they were always in, and
+	     typography.css last so its element type rules win over a component's. -->
+	<link rel="stylesheet" href="reset.css" />
+	<link rel="stylesheet" href="tokens.css" />
+	<link rel="stylesheet" href="layout.css" />
+	<link rel="stylesheet" href="header.css" />
+	<link rel="stylesheet" href="sections.css" />
+	<link rel="stylesheet" href="reveal.css" />
+	<link rel="stylesheet" href="typography.css" />
+	<script src="reveal.js" defer></script>
+	<script src="nav.js" defer></script>
+	<script src="canvas.js" type="module"></script>
+	<script>
+		if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			const root = document.documentElement;
+			const ms = (name) => {
+				const raw = getComputedStyle(root).getPropertyValue(name).trim();
+				const value = parseFloat(raw) * (raw.endsWith("ms") ? 1 : 1000);
+				return Number.isFinite(value) ? value : 0;
+			};
+			root.classList.add("is-cover");
+			// --cover_life is registered as a <time>, so it arrives resolved.
+			// The chips take their delay from the same token: whatever this
+			// is, the header starts arriving as the cover goes, not behind it.
+			setTimeout(() => root.classList.remove("is-cover"), ms("--cover_life"));
+		}
+	</script>
+</head>
+
+<body>
+	<div class="intro-cover" aria-hidden="true">
+		<svg class="intro-cover_mark" viewBox="0 0 146.09 69.57">
+            <path class="st0" d="M102.24 26.59C97 7.93 79.67-3.54 63.56.99 47.44 5.51 38.61 24.31 43.85 42.98c5.24 18.67 22.56 30.13 38.68 25.61 16.12-4.53 24.95-23.33 19.71-42zM78.81 55.31c-4.92 1.38-11.49-6.69-14.67-18.02-3.19-11.34-1.77-21.64 3.14-23.03 4.92-1.38 11.49 6.69 14.67 18.02 3.19 11.34 1.77 21.64-3.14 23.03z"></path>
+            <path class="st0" d="M19.01 33.1c1.63-.09 2.84-1.54 2.66-3.16-3.98-34.76 31.65.47 7.2 4.04-43.82 6.39-12.07 41.68 11.75 34.65 17.8-5.26 25.42-23.46 20.18-42.13C55.57 7.85 38.03-3.56 21.64 1.04 8.83 4.64.51 16.97.0 31.09c-.06 1.65 1.35 2.98 2.99 2.89l16.02-.88zm20.84.54c.36.91 5.09 14.4.71 19.2-.37.41-2.59 2.76-5.79 2.31-3.84-.52-7.45-4.84-7.24-7.94.16-2.35 1.2-4.6 6.59-6.64 3.09-1.17 6.22-5.61 5.73-6.94z"></path>
+            <path class="st0" d="M127.07 36.47c-1.63.09-2.84 1.54-2.66 3.16 3.98 34.76-31.65-.47-7.2-4.04C161.03 29.2 129.28-6.09 105.46.94 87.66 6.2 80.04 24.4 85.28 43.07c5.24 18.66 22.78 30.07 39.16 25.47 12.81-3.6 21.13-15.93 21.64-30.06.06-1.65-1.35-2.98-2.99-2.89l-16.02.88zm-20.84-.54c-.36-.91-5.09-14.4-.71-19.2.37-.41 2.59-2.76 5.79-2.31 3.84.52 7.45 4.84 7.24 7.94-.16 2.35-1.2 4.6-6.59 6.64-3.09 1.17-6.22 5.61-5.73 6.94z"></path>
+        </svg>
+	</div>
+
+	<header>
+		<div class="header-wrapper">
+			<div class="overlay">
+				<div class="overlay-scrim" data-overlay-close></div>
+
+				<nav class="header-nav" id="site-nav">
+					<ul data-reveal="rise-stagger">
+						<li><a class="nav-wrapper" data-mark="triangle" href="#"><span class="nav-mark"
+									aria-hidden="true"></span>Case</a></li>
+						<li><a class="nav-wrapper" data-mark="circle" href="#"><span class="nav-mark"
+									aria-hidden="true"></span>Tjänster</a></li>
+						<li><a class="nav-wrapper" data-mark="square" href="#"><span class="nav-mark"
+									aria-hidden="true"></span>Om oss</a></li>
 					</ul>
 				</nav>
-				<div>logo</div>
-				<div>
-					<a href="#">Contact us</a>
-					hamburger menu
+
+				<div class="overlay-contact" id="site-contact" data-reveal="rise-stagger">
+					<p class="overlay-contact_lead">Söker ni en kreativ partner? Nya uppdrag och samarbeten börjar här.</p>
+					<ul>
+						<li><a href="mailto:hej@aoestudio.se">hej@aoestudio.se</a></li>
+						<li><a href="tel:+46700000000">+46 70 000 00 00</a></li>
+					</ul>
+					<p><small>Storgatan 1, 211 00 Malmö</small></p>
 				</div>
 			</div>
-		</header>
 
-		<main>
-			<section class="intro">
-				<div class="canvas-wrapper" style="display: flex; justify-content: center; align-items: center"><small>Put the canvas here</small></div>
-				<div class="statement">
-					<div class="statement-wrapper">
-						<span class="statement-sentinel" aria-hidden="true"></span>
-						<div class="statement-heading">
-							<h1 data-reveal="rise-words" data-reveal-trigger=".statement-sentinel">Good design is felt, great design generate waves that generate waves.</h1>
-						</div>
+			<a class="header-logo nav-wrapper" href="#" aria-label="AOE studio – startsidan"><svg id="Layer_1"
+					viewBox="0 0 146.09 69.57">
+					<path class="st0"
+						d="M102.24 26.59C97 7.93 79.67-3.54 63.56.99 47.44 5.51 38.61 24.31 43.85 42.98c5.24 18.67 22.56 30.13 38.68 25.61 16.12-4.53 24.95-23.33 19.71-42zM78.81 55.31c-4.92 1.38-11.49-6.69-14.67-18.02-3.19-11.34-1.77-21.64 3.14-23.03 4.92-1.38 11.49 6.69 14.67 18.02 3.19 11.34 1.77 21.64-3.14 23.03z">
+					</path>
+					<path class="st0"
+						d="M19.01 33.1c1.63-.09 2.84-1.54 2.66-3.16-3.98-34.76 31.65.47 7.2 4.04-43.82 6.39-12.07 41.68 11.75 34.65 17.8-5.26 25.42-23.46 20.18-42.13C55.57 7.85 38.03-3.56 21.64 1.04 8.83 4.64.51 16.97.0 31.09c-.06 1.65 1.35 2.98 2.99 2.89l16.02-.88zm20.84.54c.36.91 5.09 14.4.71 19.2-.37.41-2.59 2.76-5.79 2.31-3.84-.52-7.45-4.84-7.24-7.94.16-2.35 1.2-4.6 6.59-6.64 3.09-1.17 6.22-5.61 5.73-6.94z">
+					</path>
+					<path class="st0"
+						d="M127.07 36.47c-1.63.09-2.84 1.54-2.66 3.16 3.98 34.76-31.65-.47-7.2-4.04C161.03 29.2 129.28-6.09 105.46.94 87.66 6.2 80.04 24.4 85.28 43.07c5.24 18.66 22.78 30.07 39.16 25.47 12.81-3.6 21.13-15.93 21.64-30.06.06-1.65-1.35-2.98-2.99-2.89l-16.02.88zm-20.84-.54c-.36-.91-5.09-14.4-.71-19.2.37-.41 2.59-2.76 5.79-2.31 3.84.52 7.45 4.84 7.24 7.94-.16 2.35-1.2 4.6-6.59 6.64-3.09 1.17-6.22 5.61-5.73 6.94z">
+					</path>
+				</svg></a>
+
+			<div class="header-actions">
+				<button class="nav-wrapper header-contact" type="button" data-panel-toggle="contact"
+					aria-controls="site-contact" aria-expanded="false">Kontakta oss</button>
+				<button class="nav-wrapper header-toggle" type="button" data-panel-toggle="nav" aria-controls="site-nav"
+					aria-expanded="false" aria-label="Meny" data-label-open="Stäng">
+					<span class="header-toggle_box" aria-hidden="true"></span>
+				</button>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<section class="intro">
+			<div class="canvas-wrapper">
+				<!-- the dot grid. data-variant picks the procedural field: drift,
+				     uniform or flat. aria-hidden because it is texture - there is
+				     nothing in it to read, and the statement says what the section
+				     means. -->
+				<canvas class="field" data-variant="drift" aria-hidden="true"></canvas>
+			</div>
+			<div class="statement">
+				<div class="statement-wrapper">
+					<span class="statement-sentinel" aria-hidden="true"></span>
+					<div class="statement-heading">
+						<h1 data-reveal="rise-words" data-reveal-trigger=".statement-sentinel" data-nosnippet>God design
+							känns i magen, riktigt bra design skapar vågor som i sin tur skapar vågor.</h1>
 					</div>
 				</div>
-			</section>
-
-			<section class="case">
-                <div class="case-grid_wrapper">
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=1" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=2" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=3" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=4" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=5" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=6" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=7" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                    <div class="case-grid_item" data-reveal="fade-up">
-                        <img src="https://picsum.photos/1500/1200?random=8" alt="Lorem ipsum" loading="lazy">
-                        <a href="#"></a>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-                    </div>
-                </div>
-            </section>
-
-			<section class="about" data-reveal="stagger">
-                <h2>Lorem ipsum dolor sit amet consectetur adipisicing elit.</h2>
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eveniet quos illum, atque voluptate itaque, incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos nemo quam?</p>
-            </section>
-
-			<section class="posts">
-				<div class="posts-grid_wrapper">
-					<article class="posts-grid_item" data-reveal="fade-up">
-						<a href="#"></a>
-						<img src="https://picsum.photos/1500/1200?random=9" alt="Lorem ipsum" loading="lazy" />
-						<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-					</article>
-					<article class="posts-grid_item" data-reveal="fade-up">
-						<a href="#"></a>
-						<img src="https://picsum.photos/1500/1200?random=10" alt="Lorem ipsum" loading="lazy" />
-						<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-					</article>
-					<article class="posts-grid_item" data-reveal="fade-up">
-						<a href="#"></a>
-						<img src="https://picsum.photos/1500/1200?random=11" alt="Lorem ipsum" loading="lazy" />
-						<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-					</article>
-					<article class="posts-grid_item" data-reveal="fade-up">
-						<a href="#"></a>
-						<img src="https://picsum.photos/1500/1200?random=12" alt="Lorem ipsum" loading="lazy" />
-						<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-					</article>
-					<article class="posts-grid_item" data-reveal="fade-up">
-						<a href="#"></a>
-						<img src="https://picsum.photos/1500/1200?random=13" alt="Lorem ipsum" loading="lazy" />
-						<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-					</article>
-				</div>
-			</section>
-
-			<footer>
-				<div>animated words A, O, E</div>
-				<div>Contact information</div>
-				<div>Social media</div>
-			</footer>
-			<span class="cta-sentinel" aria-hidden="true"></span>
-		</main>
-		<section class="cta">
-            <div class="cta-wrapper">
-                <h1 data-reveal="rise-words" data-reveal-trigger=".cta-sentinel">Every project starts with a "Hey"</h1>
-                <a href="#" data-reveal="rise" data-reveal-trigger=".cta-sentinel">Get in touch!</a>
-            </div>
+			</div>
 		</section>
-	</body>
+
+		<section class="service">
+			<h2 class="service-statement" data-reveal="rise-words" data-reveal-trigger=".service">Vi bygger varumärket,
+				platsen det bor på och kampanjerna som för det vidare.</h2>
+
+			<div class="service-register" data-reveal="stagger" data-reveal-trigger=".service">
+				<article class="service-item">
+					<p class="service-item_copy">Strategi, identitet och ett designsystem som håller när varumärket
+						växer.</p>
+					<p class="service-item_link"><a class="nav-wrapper" data-mark="triangle" href="#"><span
+								class="nav-mark" aria-hidden="true"></span>Varumärkesdesign</a></p>
+				</article>
+				<article class="service-item">
+					<p class="service-item_copy">Webbplatser som är snabba, säkra och tillgängliga — och lätta att sköta
+						själv.</p>
+					<p class="service-item_link"><a class="nav-wrapper" data-mark="circle" href="#"><span
+								class="nav-mark" aria-hidden="true"></span>Webbdesign</a></p>
+				</article>
+				<article class="service-item">
+					<p class="service-item_copy">Från insikt till färdig produktion, med media som når rätt publik.</p>
+					<p class="service-item_link"><a class="nav-wrapper" data-mark="square" href="#"><span
+								class="nav-mark" aria-hidden="true"></span>Kampanj</a></p>
+				</article>
+
+				<p class="service-more"><a class="button ghost" href="#">Alla tjänster ↘</a></p>
+			</div>
+		</section>
+
+		<section class="case">
+			<div class="case-grid_wrapper">
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=2" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=3" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=4" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item double" data-reveal="fade-up">
+					<div class="img-wrapper">
+						<img src="https://picsum.photos/1500/1200?random=1" alt="Lorem ipsum" loading="lazy">
+						<img src="https://picsum.photos/1500/1200?random=14" alt="Lorem ipsum" loading="lazy">
+					</div>
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=5" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=6" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=7" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+				<div class="case-grid_item" data-reveal="fade-up">
+					<img src="https://picsum.photos/1500/1200?random=8" alt="Lorem ipsum" loading="lazy">
+					<a href="#"></a>
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="about" data-reveal="stagger">
+			<h2 data-reveal="rise-words" data-reveal-trigger=".about">Vi är en reklam- och designbyrå som bygger
+				varumärken, webbplattformar, kampanjer och skapar möjligheter till kreativ kommunikation</h2>
+			<div class="about-body">
+				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eveniet quos illum, atque voluptate itaque,
+					incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos
+					nemo quam?</p>
+				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eveniet quos illum, atque voluptate itaque,
+					incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos
+					nemo quam?</p>
+			</div>
+			<p class="about-more"><a class="button ghost" href="#">Mer om oss ↘</a></p>
+		</section>
+
+
+		<section class="posts">
+			<div class="posts-grid_wrapper">
+				<article class="posts-grid_item" data-reveal="fade-up">
+					<a href="#"></a>
+					<img src="https://picsum.photos/1500/1200?random=9" alt="Lorem ipsum" loading="lazy" />
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</article>
+				<article class="posts-grid_item" data-reveal="fade-up">
+					<a href="#"></a>
+					<img src="https://picsum.photos/1500/1200?random=10" alt="Lorem ipsum" loading="lazy" />
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</article>
+				<article class="posts-grid_item" data-reveal="fade-up">
+					<a href="#"></a>
+					<img src="https://picsum.photos/1500/1200?random=11" alt="Lorem ipsum" loading="lazy" />
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</article>
+				<article class="posts-grid_item" data-reveal="fade-up">
+					<a href="#"></a>
+					<img src="https://picsum.photos/1500/1200?random=12" alt="Lorem ipsum" loading="lazy" />
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</article>
+				<article class="posts-grid_item" data-reveal="fade-up">
+					<a href="#"></a>
+					<img src="https://picsum.photos/1500/1200?random=13" alt="Lorem ipsum" loading="lazy" />
+					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+				</article>
+			</div>
+		</section>
+
+		<footer>
+			<div>animated words A, O, E</div>
+			<div>Contact information</div>
+			<div>Social media</div>
+		</footer>
+		<span class="cta-sentinel" aria-hidden="true"></span>
+	</main>
+	<section class="cta">
+		<div class="cta-wrapper">
+			<h1 data-reveal="rise-words" data-reveal-trigger=".cta-sentinel">Alla projekt börjar med ett ”Hej!”</h1>
+			<div class="cta-actions">
+				<a href="#" class="button" data-reveal="rise" data-reveal-trigger=".cta-sentinel">Kontakta oss</a>
+				<a href="#" class="button ghost" data-reveal="rise" data-reveal-trigger=".cta-sentinel">Våra
+					tjänster</a>
+			</div>
+		</div>
+	</section>
+</body>
+
 </html>

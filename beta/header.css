@@ -1,0 +1,799 @@
+/* header.css - the chrome: everything fixed to the viewport.
+
+   The header row and its chips, the coloured nav marks, the overlay and its
+   two panels, the toggle, the load cover and the arrival that follows it, and
+   the mobile arrangement where the nav becomes the overlay's panel.
+
+   Load order: reset.css > tokens.css > layout.css > header.css > sections.css
+   > reveal.css > typography.css. These three were one components.css; they are split
+   at the seams it already had, in the same order, so the cascade is unchanged.
+   ────────────────────────────────────────────────────────────────── */
+
+
+/* registered so it computes to a real time rather than staying an unresolved
+   calc(): the inline head script reads it back to time the cover's removal */
+@property --cover_life {
+	syntax: "<time>";
+	inherits: true;
+	initial-value: 0ms;
+}
+
+/* ─── header: chips, overlay, toggle, load cover ───────────────────────────
+   State lives on <html>:
+   .is-cover         logo parked at the bottom of the viewport (inline script)
+   .is-nav-open      mobile menu open
+   .is-contact-open  contact panel open
+   ───────────────────────────────────────────────────────────────────────── */
+
+html {
+	/* the chip every header element sits in */
+	--nav_block: var(--chip);
+	--nav_pad: calc(var(--chip-pad) * 1.5);
+	--nav_gap: var(--space-1);
+	--nav_bg: var(--color_paper);
+	--nav_fg: var(--color_ink);
+
+	/* overlay: mobile menu + contact panel */
+	--overlay_bg: var(--color_ink);
+	--overlay_fg: var(--color_paper);
+	--overlay_top: calc(var(--gutter) * 2 + var(--nav_block));
+	--overlay_inline: calc(var(--layout_full) + var(--layout_space));
+	--overlay_dur: 320ms;
+	--overlay_ease: cubic-bezier(.2, .7, .2, 1);
+
+	/* Intro cover. --cover_delay is how long the mark holds at the foot of
+	   the screen before it lifts, --cover_dur how long the lift runs: their
+	   sum is the whole cover, which is what the inline head script adds up.
+	   The cover lasts about as long as it always did, but spends far more of
+	   it still: the moves are short and the hold is long, which is what makes
+	   it read as quick rather than smooth. Time taken off a move goes onto
+	   the hold, not off the total. */
+	--cover_in-dur: 180ms;
+	--cover_delay: 670ms;
+	--cover_dur: 190ms;
+	/* How far through the rise the red is pulled. Under 1 on purpose: the
+	   mark is still travelling when its backdrop goes, so the cover leaving
+	   and the logo arriving are one move rather than two in sequence. */
+	--cover_cut: .55;
+	/* The whole life of the cover, and so the moment the header first becomes
+	   visible. One number owns it: the head script takes its timeout from
+	   here and the chips take their delay from here, so the row can never
+	   start arriving while the cover is still hiding it. */
+	--cover_life: calc(var(--cover_delay) + (var(--drop_stagger) * 2 + var(--cover_dur)) * var(--cover_cut));
+	--cover_ease: var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+	--cover_bg: var(--intro_bg);
+	/* how far the mark hangs past the bottom edge, as a share of its own
+	   height, so it crops against the edge instead of sitting on it */
+	--cover_crop: 20%;
+	/* how far a glyph rises before the cover cuts, in viewBox units: a
+	   transform on an SVG child is user space, so the rise stays in
+	   proportion to the mark at any width */
+	--cover_lift: 90px;
+
+	/* One rhythm for everything that drops in on load: the three glyphs of
+	   the intro mark, then the header's chips. It has to stay small, because
+	   the header pays it six times over on desktop where it pays it three on
+	   mobile - at any longer the row is still assembling long after the
+	   cover has gone, and the arrival reads as six separate events. */
+	--drop_stagger: 38ms;
+
+	/* the header's chips arrive as the cover clears, never behind it */
+	--chip_drop-dur: 210ms;
+	--chip_drop-delay: var(--cover_life);
+}
+
+.header-wrapper {
+	grid-column: content;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: start;
+	padding-block: var(--gutter);
+}
+
+/* the header row rides above the overlay panels, same as the logo and the
+   actions: over an open panel its chips go transparent and white rather than
+   disappearing behind it */
+.header-nav {
+	grid-column: 1;
+	justify-self: start;
+	position: relative;
+	z-index: 2;
+}
+
+.header-logo {
+	--logo_ratio: 2.1;
+	/* viewBox 146.09 / 69.57 */
+	/* Half the chip, rounded to a whole pixel. Both halves of that matter.
+	   At the old .34 the mark stood 13px tall, and three bowls' worth of
+	   curve had to share the bottom two pixel rows - they antialiased into
+	   one flat bar and the mark read as cut off along the bottom. It is a
+	   rasterising problem, not a clipping one: the artwork fills its viewBox
+	   exactly and nothing was ever overflowing. More rows fixes it, and
+	   round() keeps the edges on the pixel grid instead of landing the
+	   baseline on a fraction - which is what made it look cut on 1x screens
+	   and fine on 2x ones. */
+	--logo_block: round(var(--nav_block) * .5, 1px);
+	--logo_inline: calc(var(--logo_block) * var(--logo_ratio) + var(--nav_pad) * 2);
+
+	grid-column: 2;
+	grid-row: 1;
+	justify-self: center;
+	position: relative;
+	z-index: 2;
+	inline-size: var(--logo_inline);
+}
+
+.header-actions {
+	grid-column: 3;
+	justify-self: end;
+	position: relative;
+	z-index: 2;
+	display: flex;
+	gap: var(--nav_gap);
+}
+
+.header-nav ul,
+.overlay-contact ul {
+	display: flex;
+	gap: var(--nav_gap);
+	list-style: none;
+	padding: unset;
+}
+
+.overlay-contact ul {
+	flex-direction: column;
+	gap: 0;
+	font-size: var(--fs-5);
+}
+
+.header-logo svg {
+	inline-size: 100%;
+	block-size: auto;
+	fill: currentColor;
+}
+
+/* the header row is a fixed full-width box: only its chips take the clicks */
+header {
+	pointer-events: none;
+}
+
+.nav-wrapper,
+.header-nav,
+.overlay-scrim,
+.overlay-contact {
+	pointer-events: auto;
+}
+
+/* The chip. Every header element wears it, and so does .button - which is
+   the same box with a transition and a hover, and is the site's button
+   wherever one is needed: the CTA, the services register, the about block.
+   It lives here because this is where the chip is defined, not because it
+   belongs to the header. */
+.nav-wrapper,
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5em;
+	min-block-size: var(--nav_block);
+	padding-inline: var(--nav_pad);
+	background-color: var(--nav_bg);
+	color: var(--nav_fg);
+	font-size: var(--fs-2);
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* the header snaps between its states - over the overlay, on hover, either
+   way. Buttons are the one place a chip still eases. */
+.button {
+	transition: background-color var(--hover), color var(--hover);
+}
+
+a.nav-wrapper:hover,
+button.nav-wrapper:hover,
+.button:hover {
+	--nav_bg: var(--color_ink);
+	--nav_fg: var(--color_paper);
+	text-decoration: none;
+}
+
+/* The quiet variant: no fill, just a ring. It is the one that works on the
+   white sections, where the default paper fill would be invisible - so it is
+   what the services and about blocks use, and what the CTA's second choice
+   has always used. Hover drops the ring and takes the solid fill from the
+   rule above, so the two states are ring then block. */
+.button.ghost {
+	--nav_bg: transparent;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.button.ghost:hover {
+	box-shadow: none;
+}
+
+/* ─── nav marks: a shape in a coloured square ─────────────────────────
+   Any chip that carries a data-mark opens with a span that is the square
+   itself, so it takes its own place in the chip's flex row and the label is
+   simply the next item along - no absolute positioning, no padding reserved
+   by hand. The shape is the span's ::after, centred in it. The nav uses it,
+   and so does anything else that wants a named, colour-coded chip.
+   ─────────────────────────────────────────────────────────────────── */
+
+.nav-wrapper[data-mark] {
+	--mark_box: var(--nav_block);
+	--mark_gap: var(--nav_pad);
+
+	--mark_color: var(--color_placeholder);
+	--mark_shade: color-mix(in srgb, var(--mark_color) 30%, var(--color_ink));
+	--mark_bg: var(--mark_color);
+	--mark_fg: var(--mark_shade);
+
+	justify-content: start;
+	gap: var(--mark_gap);
+	padding-inline-start: 0;
+}
+
+.nav-wrapper[data-mark="circle"] {
+	--mark_color: var(--color_mark-circle);
+}
+
+.nav-wrapper[data-mark="triangle"] {
+	--mark_color: var(--color_mark-triangle);
+}
+
+.nav-wrapper[data-mark="square"] {
+	--mark_color: var(--color_mark-square);
+}
+
+/* the square: flush to the chip's leading edge and the full height of it */
+.nav-mark {
+	position: relative;
+	flex: none;
+	align-self: stretch;
+	inline-size: var(--mark_box);
+	background-color: var(--mark_bg);
+}
+
+/* and the shape inside it */
+.nav-mark::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	inline-size: var(--mark_shape);
+	block-size: var(--mark_shape);
+	translate: -50% -50%;
+	background-color: var(--mark_fg);
+}
+
+/* At one width the three read as different weights, so each is sized against
+   the others rather than to one number: the square is the heaviest shape per
+   unit of width, the circle loses its corners, and the triangle loses half
+   its box again - so they run square < circle < triangle to come out even. */
+[data-mark="square"] .nav-mark::after {
+	--mark_shape: calc(var(--mark_box) * .3);
+}
+
+[data-mark="circle"] .nav-mark::after {
+	--mark_shape: calc(var(--mark_box) * .34);
+	border-radius: 50%;
+}
+
+/* a triangle also carries its mass low, so it rides a little above centre */
+[data-mark="triangle"] .nav-mark::after {
+	--mark_shape: calc(var(--mark_box) * .4);
+	clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+	translate: -50% -56%;
+}
+
+/* hover turns the square inside out and carries its colour into the chip */
+a.nav-wrapper[data-mark]:hover {
+	--nav_bg: var(--mark_color);
+	--nav_fg: var(--color_paper);
+	--mark_bg: var(--mark_shade);
+	--mark_fg: var(--mark_color);
+}
+
+/* process yellow is the one of the three that paper cannot sit on - white on
+   it is barely a colour pair at all - so the yellow chip turns over to ink
+   instead. Same move, read the other way round. */
+a.nav-wrapper[data-mark="triangle"]:hover {
+	--nav_fg: var(--color_ink);
+}
+
+/* ─── overlay ──────────────────────────────────────────────────────────── */
+
+/* a wrapper only: its children are the layers, so the nav still sits in the
+   header grid on desktop */
+.overlay {
+	display: contents;
+}
+
+.overlay-scrim {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	visibility: hidden;
+	transition: visibility var(--overlay_dur) var(--overlay_ease);
+}
+
+/* the menu veil, and only that: the intro has a layer of its own */
+.overlay-scrim::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	background-color: var(--overlay_bg);
+}
+
+html.is-nav-open .overlay-scrim,
+html.is-contact-open .overlay-scrim {
+	visibility: visible;
+}
+
+html.is-nav-open .overlay-scrim::before,
+html.is-contact-open .overlay-scrim::before {
+	opacity: 1;
+}
+
+html.is-cover,
+html.is-nav-open,
+html.is-contact-open {
+	overflow: clip;
+}
+
+/* over the dark overlay the chips drop their fill and go white, so the logo,
+   the contact link and the toggle sit straight on the overlay */
+html.is-nav-open,
+html.is-contact-open {
+	--nav_bg: transparent;
+	--nav_fg: var(--color_paper);
+}
+
+/* the open menu carries the contact details at its foot, so the header chip
+   has nothing left to offer: hidden, not removed, so the row holds still */
+html.is-nav-open .header-contact {
+	visibility: hidden;
+}
+
+/* both panels fill the overlay and align their text to the content column */
+.header-nav,
+.overlay-contact {
+	--panel_pad: var(--overlay_top) var(--overlay_inline) var(--space-3);
+}
+
+.overlay-contact {
+	position: fixed;
+	z-index: 1;
+	inset: 0;
+	display: grid;
+	align-content: start;
+	gap: var(--space-2);
+	padding: var(--panel_pad);
+	color: var(--overlay_fg);
+	opacity: 0;
+	visibility: hidden;
+}
+
+html.is-contact-open .overlay-contact {
+	opacity: 1;
+	visibility: visible;
+}
+
+.overlay-contact_lead {
+	max-inline-size: 30ch;
+	font-size: var(--fs-4);
+	line-height: var(--lh-body);
+	text-wrap: pretty;
+}
+
+/* ─── contact panel ──────────────────────────────────────────────
+   The nav panel is a stack of chips at the top of the overlay. Opened on its
+   own, this one takes the opposite shape: one big thing and nothing else
+   competing with it. The address you write to is that thing, at the foot
+   where the hand is; the invitation sits quietly at the head and the postal
+   address answers from the far column. No rule divides them - the empty
+   middle does.
+   The address is sized by hand at each width rather than by one clamp, so it
+   stays on one line instead of breaking wherever the viewport happens to put
+   it.
+   On mobile this same panel still rides along at the foot of the open menu,
+   so all of it hangs off is-contact-open and leaves that case untouched.
+   ─────────────────────────────────────────────────────────────────── */
+
+/* a spacer row carries the slack, so the head stays up and the pair at the
+   foot stays together however tall the screen is */
+html.is-contact-open .overlay-contact {
+	grid-template-rows: auto 1fr auto auto;
+	align-content: stretch;
+	row-gap: var(--space-2);
+}
+
+html.is-contact-open .overlay-contact_lead {
+	grid-row: 1;
+	max-inline-size: 30ch;
+	font-size: var(--fs-4);
+}
+
+html.is-contact-open .overlay-contact ul {
+	grid-row: 3;
+	font-size: 2.25rem;
+	line-height: 1.15;
+}
+
+/* the number is the quieter half of the pair */
+html.is-contact-open .overlay-contact li+li {
+	font-size: var(--fs-3);
+	line-height: var(--lh-body);
+}
+
+html.is-contact-open .overlay-contact a {
+	text-decoration: none;
+}
+
+html.is-contact-open .overlay-contact a:hover {
+	text-decoration: underline;
+	text-underline-offset: .15em;
+}
+
+html.is-contact-open .overlay-contact>p:last-child {
+	grid-row: 4;
+}
+
+@media (width > 48em) {
+	html.is-contact-open .overlay-contact {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		grid-template-rows: auto 1fr auto;
+		column-gap: var(--layout_space);
+	}
+
+	/* the invitation is the quiet half of the panel: a wide enough measure
+	   to stay at two lines, so it never reads as a second headline */
+	html.is-contact-open .overlay-contact_lead {
+		grid-column: 1 / span 6;
+		max-inline-size: 36ch;
+		font-size: var(--fs-4);
+	}
+
+	html.is-contact-open .overlay-contact ul {
+		grid-column: 1 / span 8;
+		font-size: 3rem;
+	}
+
+	/* the postal address answers the email from across the field, on its
+	   baseline - the only thing out there, so the width reads as deliberate */
+	html.is-contact-open .overlay-contact>p:last-child {
+		grid-column: 10 / -1;
+		grid-row: 3;
+		align-self: end;
+		text-align: end;
+	}
+}
+
+@media (width >= 64em) {
+	html.is-contact-open .overlay-contact ul {
+		font-size: 4rem;
+	}
+}
+
+@media (width >= 90em) {
+	html.is-contact-open .overlay-contact_lead {
+		max-inline-size: 40ch;
+		font-size: var(--fs-5);
+	}
+
+	html.is-contact-open .overlay-contact ul {
+		font-size: 5rem;
+	}
+}
+
+/* ─── toggle: two lines that cross ─────────────────────────────────────── */
+
+.header-toggle {
+	--toggle_inline: 1.25rem;
+	--toggle_gap: .375rem;
+	--toggle_thick: 2px;
+	display: none;
+	cursor: pointer;
+}
+
+.header-toggle_box {
+	position: relative;
+	display: block;
+	inline-size: var(--toggle_inline);
+	block-size: calc(var(--toggle_gap) + var(--toggle_thick) * 2);
+}
+
+.header-toggle_box::before,
+.header-toggle_box::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	block-size: var(--toggle_thick);
+	background-color: currentColor;
+	transition:
+		translate var(--overlay_dur) var(--overlay_ease),
+		rotate var(--overlay_dur) var(--overlay_ease);
+}
+
+.header-toggle_box::before {
+	inset-block-start: 0;
+}
+
+.header-toggle_box::after {
+	inset-block-end: 0;
+}
+
+/* the bars cross for any open panel, not just the menu's own: while the
+   overlay is up this control is the way out of it, whichever panel it is */
+html.is-nav-open .header-toggle_box::before,
+html.is-contact-open .header-toggle_box::before {
+	translate: 0 calc(var(--toggle_gap) / 2 + var(--toggle_thick) / 2);
+	rotate: 45deg;
+}
+
+html.is-nav-open .header-toggle_box::after,
+html.is-contact-open .header-toggle_box::after {
+	translate: 0 calc((var(--toggle_gap) / 2 + var(--toggle_thick) / 2) * -1);
+	rotate: -45deg;
+}
+
+/* ─── intro cover ──────────────────────────────────────────────────────────
+   A layer of its own with its own mark, so the header logo never has to
+   travel across the page. The mark drops in at the foot of the screen,
+   holds, then lifts - and the cover stops being there mid-lift. Nothing
+   fades out. CSS drives all of it, so it plays even if no script runs; the
+   .is-cover class only holds the scroll and takes the layer away at the end.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.intro-cover {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: grid;
+	align-content: end;
+	overflow: clip;
+	background-color: var(--cover_bg);
+	pointer-events: none;
+}
+
+/* it does not leave, it stops being there */
+html:not(.is-cover) .intro-cover {
+	display: none;
+}
+
+.intro-cover_mark {
+	display: block;
+	inline-size: 100vw;
+	block-size: auto;
+	fill: var(--color_ink);
+	/* an inline svg hides its overflow, which would cut each glyph off at the
+	   top edge of the viewBox the moment it starts rising. The cover itself
+	   clips, so letting them out of the box costs nothing. */
+	overflow: visible;
+	/* the mark only sits where it sits; the glyphs do the arriving */
+	translate: 0 var(--cover_crop);
+}
+
+/* a, o, e are numbered left to right in the markup - they are not in that
+   order in the source. Lengths here are viewBox units, not screen pixels:
+   a transform on an SVG child works in user space, so the drop scales with
+   the mark instead of staying a fixed number of pixels. */
+.intro-cover_mark path {
+	animation:
+		intro_letter var(--cover_in-dur) var(--cover_ease) calc(var(--i, 0) * var(--drop_stagger)) backwards,
+		intro_rise var(--cover_dur) calc(var(--cover_delay) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) both;
+}
+
+@keyframes intro_letter {
+	0% {
+		opacity: 0;
+		translate: 0 22px;
+	}
+
+	0.1% {
+		opacity: 1;
+	}
+
+	33% {
+		translate: 0 -9px;
+	}
+	66% {
+		translate: 0 -9px;
+	}
+
+	100% {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+/* the rise is on transform while the drop is on translate: the two compose
+   instead of overwriting each other, so one can fill through the other's
+   wait without flattening it */
+@keyframes intro_rise {
+	to {
+		transform: translateY(calc(var(--cover_lift) * -1));
+	}
+}
+
+/* ─── the header arrives ───────────────────────────────────────────────── */
+
+/* every chip the same way: in from above, past the mark, back onto it, one
+   after the next across the row */
+.header-logo,
+.header-nav ul,
+.header-actions>* {
+	animation: chip_drop var(--chip_drop-dur) calc(var(--chip_drop-delay) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) backwards;
+}
+
+/* Left to right across the header row. The nav's links count first and get
+   their own place in the cascade rather than arriving as one block - the
+   numbers here match what reveal.js writes inline for the mobile menu, so
+   the two never disagree. */
+.header-nav li:nth-child(1) {
+	--i: 0;
+}
+
+.header-nav li:nth-child(2) {
+	--i: 1;
+}
+
+.header-nav li:nth-child(3) {
+	--i: 2;
+}
+
+.header-logo {
+	--i: 3;
+}
+
+.header-contact {
+	--i: 4;
+}
+
+.header-toggle {
+	--i: 5;
+}
+
+/* under the cover it is not a link yet: no hover invert, no click */
+html.is-cover .header-logo {
+	pointer-events: none;
+}
+
+@keyframes chip_drop {
+	0% {
+		opacity: 0;
+		translate: 0 1em;
+	}
+
+	40% {
+		opacity: 1;
+		translate: 0 -.25em;
+	}
+
+	100% {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+/* ─── mobile: nav becomes the overlay panel ────────────────────────────── */
+
+@media (width <= 48em) {
+	.header-toggle {
+		display: inline-flex;
+	}
+
+	/* contact left, logo centre, menu right - and they arrive in that order */
+	.header-contact {
+		--i: 0;
+	}
+
+	.header-logo {
+		--i: 1;
+	}
+
+	.header-toggle {
+		--i: 2;
+	}
+
+	.header-actions {
+		display: contents;
+	}
+
+	.header-actions>* {
+		position: relative;
+		z-index: 2;
+	}
+
+	.header-contact {
+		grid-column: 1;
+		grid-row: 1;
+		justify-self: start;
+	}
+
+	.header-toggle {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: end;
+	}
+
+	/* down here the details sit at the foot of the overlay */
+	.overlay-contact {
+		align-content: end;
+	}
+
+	/* and the open menu carries them along, staggering in after the links */
+	html.is-nav-open .overlay-contact {
+		--reveal-delay: calc(var(--reveal-stagger) * 3);
+		opacity: 1;
+		visibility: visible;
+	}
+
+	.header-nav {
+		position: fixed;
+		z-index: 1;
+		inset: 0;
+		justify-self: stretch;
+		display: grid;
+		align-content: start;
+		padding: var(--panel_pad);
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity var(--overlay_dur) var(--overlay_ease),
+			visibility var(--overlay_dur) var(--overlay_ease);
+	}
+
+	html.is-nav-open .header-nav {
+		opacity: 1;
+		visibility: visible;
+	}
+
+	.header-nav ul {
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	/* in the overlay a link is still a chip, just set much larger, and it
+	   keeps its white fill against the dark. The square scales with the type
+	   in here: at 1.2em it is the line box, so it fills the chip edge to edge
+	   the way it fills the header chip. The colours go through the tokens, so
+	   hover can still take the chip over to the item colour. */
+	.header-nav .nav-wrapper {
+		--mark_box: 1.2em;
+		--mark_gap: .4em;
+		--nav_bg: var(--color_paper);
+		--nav_fg: var(--color_ink);
+		min-block-size: auto;
+		padding-inline-end: .6em;
+		font-size: var(--fs-7);
+		line-height: var(--lh-tight);
+	}
+}
+
+@media (width > 48em) {
+
+	/* Up here the nav is the header row, not an overlay panel, so its links
+	   do not wait for a menu - they take their own places in the load
+	   cascade. The list hands the animation down to them and keeps none. */
+	.header-nav ul {
+		animation: none;
+	}
+
+	.header-nav [data-reveal]>* {
+		opacity: 1;
+		animation: chip_drop var(--chip_drop-dur) calc(var(--chip_drop-delay) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) backwards;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.header-logo,
+	.header-nav ul,
+	.header-actions>*,
+	.intro-cover_mark path {
+		animation: none;
+	}
+}
