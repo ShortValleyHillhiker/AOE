@@ -265,6 +265,5 @@
 			/* as far off the dark surface as #e8e8e8 sits off white */
 			--color_placeholder: #303030;
 		}
-		.statement {filter: saturate(.75);}
 	}
 }
