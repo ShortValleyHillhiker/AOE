@@ -120,8 +120,9 @@
 		--hover: 0.4s ease;
 
 		/* the chip is the header's unit: the nav links, the logo plate and the
-		   toggle are all one chip tall, and --gutter is the margin they sit in */
-		--gutter: var(--space-2);
+		   toggle are all one chip tall. The margin they sit in is --space-2
+		   itself: it used to be aliased to --gutter, which was the same value
+		   under a second name. */
 		--chip: round(var(--space-2) * 3.2, 1px);
 		--chip-pad: round(var(--space-2) * 0.75, 1px);
 	}
@@ -131,35 +132,72 @@
 	   values rather than the sRGB primaries - #0ff and #f0f are screen colours
 	   no press makes, and beside a real yellow they read as neon rather than
 	   as ink. Every surface on the page comes out of these.
+
+	   One name per value. Where a role used to have a token of its own that
+	   only ever held `var(--something-else)`, the role now names the colour
+	   directly: a second name for the same value is a thing to keep in step,
+	   not a thing you can change.
 	   ──────────────────────────────────────────────────────────────────────── */
 
 	html {
+		/* C, M and Y. canvas.js reads these three by name off this block and
+		   fills its tiles with them, so the names are load-bearing outside
+		   CSS - see canvas.js.
+
+		   Magenta is also the page itself: the ground behind main, so what
+		   the sticky cta is seen on and what the overscroll shows, and with
+		   it the intro field, the dot grid fallback and the load cover. It is
+		   a wall, which is the point - a flat field rather than a texture you
+		   read anything out of. Anything set on it wears a plate; see .cta in
+		   sections.css for why the ring variant cannot be used down there.
+
+		   That field used to be four tokens deep (--canvas_bg pointing at
+		   --intro_bg pointing at --color_ground pointing at here, with
+		   --cover_bg hanging off the middle of it), from back when the intro
+		   was cyan and the ground was magenta. It is one colour now, so it is
+		   one name: the rules that lay the field name the ink they lay it in.
+		   If the intro ever wants its own colour again it gets its own token
+		   again - one holding a value, not a var(). */
 		--process_cyan: #00aeef;
 		--process_magenta: #ec008c;
 		--process_yellow: #fff200;
+
+		/* The neutrals. All three are pinned, like the three above: they are
+		   the physical values, and they are what the roles below are chosen
+		   FROM rather than the roles themselves. The distinction is dead
+		   weight until the page has two colour schemes, and the moment it has
+		   two it is the whole trick - a surface that is dark in BOTH schemes
+		   has to name a neutral that does not move.
+
+		   K is black knocked back off pure black, and white is the same move
+		   in the other direction: an opaque white ink, for laying ON a dark
+		   ground. Stock is the paper itself, which stays pure. That is a real
+		   distinction and not a shade of one - white ink and white paper are
+		   different things to a press, and here they are different things too:
+		   a PLATE is stock, and TYPE on a dark ground is white. Pure white
+		   type on near-black shimmers at body size; a pure white plate is just
+		   a plate. */
 		--process_key: #1c1c1c;
+		--process_white: #e3e3e3;
+		--process_stock: #fff;
 
+		/* The page's two poles, as roles rather than values: ink is whatever
+		   the page writes in, paper is whatever it writes on. In the light
+		   scheme that is K on stock, and the dark scheme at the foot of this
+		   file swaps which is which - that swap is the entire dark mode,
+		   because every surface the page has is built out of this pair or out
+		   of a process colour.
+
+		   So --color_ink and --process_key hold the same value in the light
+		   scheme and are still not the same thing: one is a pole that moves
+		   and one is an ink that does not. Anything lying ON a process colour
+		   names the ink. */
 		--color_ink: var(--process_key);
-		--color_paper: #fff;
+		--color_paper: var(--process_stock);
 		/* neutral, not warm: there is no warmth left in the palette for a stone
-		   grey to agree with */
+		   grey to agree with. The one role here that is a value rather than a
+		   pick from the pair, so the dark scheme has to restate it. */
 		--color_placeholder: #e8e8e8;
-
-		/* one process colour per nav mark - three marks, three colours, so the
-		   set is the palette rather than a selection from it. The shape inside
-		   each chip is the same hue dropped into the ink, so the pair is always
-		   derived rather than hand-picked. */
-		--color_mark-circle: var(--process_magenta);
-		--color_mark-triangle: var(--process_yellow);
-		--color_mark-square: var(--process_cyan);
-
-		/* and the one colour that is ever set ON a mark plate. All three
-		   process colours are far lighter than the key, so ink is the only
-		   one of the two poles that reads on any of them - paper on cyan is
-		   2.5:1, and on yellow it is barely a colour pair at all. One value
-		   for the three, so a magenta chip in the header and a magenta chip
-		   in the services register say the same thing. */
-		--color_mark-text: var(--color_ink);
 
 		/* ─── the chip's two plates ──────────────────────────────────────
 		   Every button on the site is the same box - the chip - and it has
@@ -179,36 +217,54 @@
 		   plate, and .ghost is the contrast plate drawn as a ring. That is
 		   the whole system, and it is why a button never has to know which
 		   section it is standing in.
+
+		   These four are the one indirection in the palette that earns its
+		   keep: they are re-declared per surface, which is the point of them.
 		   ──────────────────────────────────────────────────────────────── */
 		--chip_quiet-bg: var(--color_paper);
 		--chip_quiet-fg: var(--color_ink);
 		--chip_contrast-bg: var(--color_ink);
 		--chip_contrast-fg: var(--color_paper);
 
-		/* The intro field. Cyan is the one process colour that works under the
-		   dot grid: magenta at that size is a wall, and yellow cannot carry ink
-		   dots. */
-		--intro_bg: var(--color_ground);
-
-		/* And the page's own ground - what is behind main, so what the sticky
-		   cta is seen on and what the overscroll shows. Magenta is a wall,
-		   which is the point: it is a flat field at the end of the page rather
-		   than a texture you read anything out of, and it answers the cyan the
-		   page opened on. Anything set on it wears a plate - see .cta in
-		   sections.css for why the ring variant cannot be used down there. */
-		--color_ground: var(--process_magenta);
-
-		/* The dot grid. canvas.js reads the background off the canvas element's
-		   own computed style and the ink off --canvas_dot; the three process
-		   colours it fills with it now reads straight off the palette above,
-		   so there is no second set of CMY values to keep in step with this
-		   one. Only --canvas_dot is required; define -2 and -3 and every cell
-		   picks one of the three tones, undefine them and it falls back to the
-		   one. */
-		--canvas_bg: var(--intro_bg);
-		--canvas_dot: var(--color_ink);
-		/* --canvas_dot-2: ...; */
-		/* --canvas_dot-3: ...; */
+		/* The dot grid. canvas.js reads the background off the canvas
+		   element's own computed style, and the glyph ink off --color_ink;
+		   the three process colours it fills with it reads straight off the
+		   palette above, so there is no second set of values to keep in step
+		   with this one. --canvas_dot was --color_ink under another name, and
+		   the --canvas_dot-2/-3 it advertised were never read by anything:
+		   the worker carries one ink and one CMY triple, full stop. */
 		--canvas_reveal: 1400ms;
+	}
+
+	/* ─── the dark scheme ────────────────────────────────────────────────
+	   The whole of it. Ink and paper trade places and the placeholder grey
+	   moves to the other end of its range; that is the list.
+
+	   It is this short because of the plates. Every section is --color_paper
+	   and every chip resolves its own fill out of the quiet/contrast pair, so
+	   turning the pair over turns the page over with it: sections go dark,
+	   type goes light, a chip at rest is a dark plate and .ghost is a white
+	   ring. The rule that a chip never names a colour, written for the
+	   overlay, is what makes a second scheme cost two declarations.
+
+	   What does NOT turn over is anything lying on a process colour, because
+	   the process colours do not move: the statement heading on magenta, a
+	   mark label on cyan or yellow, the cover glyphs, the dots on the field,
+	   and the overlay, which was the page's one dark surface already and
+	   simply stops being the exception. Those all name --process_key or
+	   --process_stock directly. If you find yourself reaching for --color_ink
+	   to put type on a process colour, that is the bug this split exists to
+	   stop: it will be right in one scheme and invisible in the other.
+	   ──────────────────────────────────────────────────────────────────── */
+	@media (prefers-color-scheme: dark) {
+		html {
+			/* white, not stock: this is the page's TYPE, and it is the one
+			   that shimmers. The plates still come out of stock. */
+			--color_ink: var(--process_white);
+			--color_paper: var(--process_key);
+			/* as far off the dark surface as #e8e8e8 sits off white */
+			--color_placeholder: #303030;
+		}
+		.statement {filter: saturate(.75);}
 	}
 }

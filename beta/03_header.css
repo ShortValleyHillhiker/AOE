@@ -28,20 +28,25 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 html {
-	/* the chip every header element sits in */
-	--nav_block: var(--chip);
+	/* The chip every header element sits in. Its height is --chip and the
+	   gap between chips is --space-1, both straight out of tokens.css:
+	   --nav_block and --nav_gap used to sit here holding nothing but a
+	   var() of those two, so a chip height could be read under either of
+	   two names and only one of them could be overridden. --nav_pad stays,
+	   because it is a value of its own and not a copy. */
 	--nav_pad: calc(var(--chip-pad) * 1.5);
-	--nav_gap: var(--space-1);
 	/* --nav_bg and --nav_fg are not set here any more. The chip resolves them
 	   from the plate tokens in tokens.css, and it does it on itself, so that a
 	   surface or a component can re-declare a plate and have every state of
 	   the chip follow from it. Set here they would resolve once, on <html>,
 	   and arrive downstream as a flat colour nothing could redirect. */
 
-	/* overlay: mobile menu + contact panel */
-	--overlay_bg: var(--color_ink);
-	--overlay_fg: var(--color_paper);
-	--overlay_top: calc(var(--gutter) * 2 + var(--nav_block));
+	/* Overlay: mobile menu + contact panel. It is an ink panel with paper
+	   on it, and it says so by naming the two poles - --overlay_bg and
+	   --overlay_fg were --color_ink and --color_paper under a second pair of
+	   names, re-declared nowhere, so there was nothing a surface could do
+	   with them that it cannot do with the plate tokens. */
+	--overlay_top: calc(var(--space-2) * 2 + var(--chip));
 	--overlay_inline: calc(var(--layout_full) + var(--layout_space));
 	--overlay_dur: 320ms;
 	--overlay_ease: cubic-bezier(.2, .7, .2, 1);
@@ -65,8 +70,9 @@ html {
 	   here and the chips take their delay from here, so the row can never
 	   start arriving while the cover is still hiding it. */
 	--cover_life: calc(var(--cover_delay) + (var(--drop_stagger) * 2 + var(--cover_dur)) * var(--cover_cut));
-	--cover_ease: var(--ease-out, cubic-bezier(.16, 1, .3, 1));
-	--cover_bg: var(--intro_bg);
+	/* --cover_ease was --ease-out with a fallback that could never fire, and
+	   --cover_bg was the intro field under a third name; the cover is drawn
+	   on --process_magenta like the field it covers. */
 	/* how far the mark hangs past the bottom edge, as a share of its own
 	   height, so it crops against the edge instead of sitting on it */
 	--cover_crop: 20%;
@@ -82,9 +88,9 @@ html {
 	   cover has gone, and the arrival reads as six separate events. */
 	--drop_stagger: 38ms;
 
-	/* the header's chips arrive as the cover clears, never behind it */
+	/* the header's chips arrive as the cover clears, never behind it: they
+	   read --cover_life directly, which is the one number that owns it */
 	--chip_drop-dur: 210ms;
-	--chip_drop-delay: var(--cover_life);
 }
 
 /* With no cover there is nothing in front of the page and so nothing for the
@@ -101,7 +107,7 @@ html.is-no-cover {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	align-items: start;
-	padding-block: var(--gutter);
+	padding-block: var(--space-2);
 }
 
 /* the header row rides above the overlay panels, same as the logo and the
@@ -126,7 +132,7 @@ html.is-no-cover {
 	   round() keeps the edges on the pixel grid instead of landing the
 	   baseline on a fraction - which is what made it look cut on 1x screens
 	   and fine on 2x ones. */
-	--logo_block: round(var(--nav_block) * .5, 1px);
+	--logo_block: round(var(--chip) * .5, 1px);
 	--logo_inline: calc(var(--logo_block) * var(--logo_ratio) + var(--nav_pad) * 2);
 
 	grid-column: 2;
@@ -143,13 +149,13 @@ html.is-no-cover {
 	position: relative;
 	z-index: 2;
 	display: flex;
-	gap: var(--nav_gap);
+	gap: var(--space-1);
 }
 
 .header-nav ul,
 .overlay-contact ul {
 	display: flex;
-	gap: var(--nav_gap);
+	gap: var(--space-1);
 	list-style: none;
 	padding: unset;
 }
@@ -157,7 +163,7 @@ html.is-no-cover {
 .overlay-contact ul {
 	flex-direction: column;
 	gap: 0;
-	font-size: var(--fs-5);
+	font-size: var(--fs-8);
 }
 
 .header-logo svg {
@@ -195,16 +201,11 @@ header {
 	   them is a thing you did. An instant swap reads as a glitch for the
 	   other two, so the plate is always crossed rather than cut. --hover has
 	   been sitting in tokens.css unused for exactly this. */
-	transition:
-		background-color var(--hover),
-		box-shadow var(--hover),
-		color var(--hover);
-
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: .5em;
-	min-block-size: var(--nav_block);
+	min-block-size: var(--chip);
 	padding-inline: var(--nav_pad);
 	background-color: var(--nav_bg);
 	color: var(--nav_fg);
@@ -265,11 +266,13 @@ button.nav-wrapper:hover,
    ─────────────────────────────────────────────────────────────────── */
 
 .nav-wrapper[data-mark] {
-	--mark_box: var(--nav_block);
 	--mark_gap: var(--nav_pad);
 
 	--mark_color: var(--color_placeholder);
-	--mark_shade: color-mix(in srgb, var(--mark_color) 30%, var(--color_ink));
+	/* K, so the mix is always a darkening: against --color_ink this would
+	   lighten the mark in the dark scheme and the shape would come out paler
+	   than the plate it is cut into, which is the wrong way round. */
+	--mark_shade: color-mix(in srgb, var(--mark_color) 30%, var(--process_key));
 	--mark_bg: var(--mark_color);
 	--mark_fg: var(--mark_shade);
 
@@ -278,16 +281,21 @@ button.nav-wrapper:hover,
 	padding-inline-start: 0;
 }
 
+/* One process colour per mark - three marks, three colours, so the set is the
+   palette rather than a selection from it. This is the only place the mapping
+   is written: it used to be stated twice over, once as --color_mark-circle and
+   its two siblings in tokens.css and again here, with each of those tokens
+   read by exactly one rule - this one. */
 .nav-wrapper[data-mark="circle"] {
-	--mark_color: var(--color_mark-circle);
+	--mark_color: var(--process_magenta);
 }
 
 .nav-wrapper[data-mark="triangle"] {
-	--mark_color: var(--color_mark-triangle);
+	--mark_color: var(--process_yellow);
 }
 
 .nav-wrapper[data-mark="square"] {
-	--mark_color: var(--color_mark-square);
+	--mark_color: var(--process_cyan);
 }
 
 /* the square: flush to the chip's leading edge and the full height of it */
@@ -295,7 +303,7 @@ button.nav-wrapper:hover,
 	position: relative;
 	flex: none;
 	align-self: stretch;
-	inline-size: var(--mark_box);
+	inline-size: var(--chip);
 	background-color: var(--mark_bg);
 	/* on the same clock as the chip it sits in, or the square arrives before
 	   the plate it is cut out of */
@@ -320,30 +328,108 @@ button.nav-wrapper:hover,
    unit of width, the circle loses its corners, and the triangle loses half
    its box again - so they run square < circle < triangle to come out even. */
 [data-mark="square"] .nav-mark::after {
-	--mark_shape: calc(var(--mark_box) * .3);
+	--mark_shape: calc(var(--chip) * .3);
 }
 
 [data-mark="circle"] .nav-mark::after {
-	--mark_shape: calc(var(--mark_box) * .34);
+	--mark_shape: calc(var(--chip) * .34);
 	border-radius: 50%;
 }
 
 /* a triangle also carries its mass low, so it rides a little above centre */
 [data-mark="triangle"] .nav-mark::after {
-	--mark_shape: calc(var(--mark_box) * .4);
+	--mark_shape: calc(var(--chip) * .4);
 	clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
 	translate: -50% -56%;
 }
 
+/* ─── arrows: one symbol, turned ─────────────────────────────────────
+   A chip that points somewhere carries an <svg> referencing the arrow
+   symbol in index.html, instead of setting an arrow character in its label.
+   Three things fall out of that which the character could not do. The shape
+   is filled with currentColor, so it crosses to the contrast plate on hover
+   with the rest of the chip rather than staying in the old one. It is sized
+   in em, so it tracks its label at any step of the type scale instead of
+   being whatever the face happens to draw at that size. And it is out of the
+   text: a screen reader reads "Alla tjänster" where it used to read the name
+   with a south-east arrow on the end of it - the direction is decoration,
+   and it was sitting in the accessible name.
+
+   One symbol covers every direction, because the shape is half a square and
+   half a square is a right isoceles triangle: left alone its acute corner
+   points south-east, and three eighths of a turn stands it on that corner
+   with the hypotenuse flat across the top - a square-on down arrow rather
+   than a leaning one. So the diagonals and the cardinals come off the same
+   path, at eighths of a turn, and a new direction is one line here.
+
+   The nav mark's triangle is a different isoceles - taller, apex at
+   top-centre - and it is NOT reused for this. Turning that one 45 degrees
+   for a diagonal looks right at display size and falls apart at 9px: its
+   apex ends up on a diagonal with no edge squared to the baseline, and it
+   reads as a dot with a lean. The half-square always keeps two edges on the
+   box.
+   ──────────────────────────────────────────────────────────────────── */
+
+/* The sprite holds the symbol and is never itself drawn. Not display:none:
+   a <symbol> is not rendered where it is defined in any case, and zero-sized
+   and clipped is the form that has never had a browser drop the subtree and
+   take the <use> references down with it. */
+.sprite {
+	position: absolute;
+	inline-size: 0;
+	block-size: 0;
+	overflow: hidden;
+}
+
+.nav-wrapper .arrow,
+.button .arrow {
+	/* A triangle loses half its box to the diagonal, so it is set a little
+	   larger than a square would be to carry the same weight - the same
+	   reason the nav mark's triangle is .4 of the plate against the square's
+	   .3. .7em puts it at about the ink size the arrow character drew at this
+	   step of the scale. */
+	--arrow_size: .7em;
+
+	flex: none;
+	inline-size: var(--arrow_size);
+	/* said outright because the reset gives every svg block-size:auto, which
+	   would take the height off the viewBox instead of off the type */
+	block-size: var(--arrow_size);
+	fill: currentColor;
+	/* The no-turn default lives in the fallback rather than in a rule of its
+	   own, which is where this was broken once: a default set on
+	   .button[data-arrow] outranks [data-arrow="down"] below - two selectors
+	   against one - so every arrow came out pointing the same way. A fallback
+	   is not a declaration, so it has nothing to win with. */
+	rotate: var(--arrow_turn, 0turn);
+	/* on the chip's clock, like the mark and the plate under it */
+	transition: fill var(--hover);
+}
+
+/* Where the shape already points, written out so the attribute is never
+   silently doing nothing. These are physical turns - "end" is the inline-end
+   of an LTR page, and a page set the other way would want the mirror. */
+[data-arrow="down-end"] {
+	--arrow_turn: 0turn;
+}
+
+[data-arrow="down"] {
+	--arrow_turn: .375turn;
+}
+
 /* Hover turns the square inside out and carries its colour into the chip. A
-   mark plate is a surface of its own, and the label on it is --color_mark-text
-   for all three colours - the yellow chip used to be carved out here as the
-   one paper could not sit on, which only hid the fact that it cannot sit on
-   cyan either. One value, and it is the same value the services register
-   already used on the same three plates. */
+   mark plate is a surface of its own, and the label on it is --color_ink for
+   all three colours - the yellow chip used to be carved out here as the one
+   paper could not sit on, which only hid the fact that it cannot sit on cyan
+   either. All three process colours are far lighter than the ink, so ink is
+   the only one of the two poles that reads on any of them: paper on cyan is
+   2.5:1, and on yellow it is barely a colour pair at all. One value, and it
+   is the same value the services register already used on the same three
+   plates - it was --color_mark-text, which held --color_ink and was read by
+   this rule and that one. */
 a.nav-wrapper[data-mark]:hover {
 	--nav_bg: var(--mark_color);
-	--nav_fg: var(--color_mark-text);
+	--nav_fg: var(--process_key);
 	--mark_bg: var(--mark_shade);
 	--mark_fg: var(--mark_color);
 }
@@ -364,13 +450,16 @@ a.nav-wrapper[data-mark]:hover {
 	transition: visibility var(--overlay_dur) var(--overlay_ease);
 }
 
-/* the menu veil, and only that: the intro has a layer of its own */
+/* The menu veil, and only that: the intro has a layer of its own. K rather
+   than --color_ink because a veil's job is to darken whatever is under it,
+   and in the dark scheme --color_ink is white - this would come out a wash
+   over the page instead of a shade. */
 .overlay-scrim::before {
 	content: "";
 	position: absolute;
 	inset: 0;
 	opacity: 0;
-	background-color: var(--overlay_bg);
+	background-color: var(--process_key);
 }
 
 html.is-nav-open .overlay-scrim,
@@ -400,9 +489,11 @@ html.is-contact-open {
 html.is-nav-open,
 html.is-contact-open {
 	--chip_quiet-bg: transparent;
-	--chip_quiet-fg: var(--overlay_fg);
-	--chip_contrast-bg: var(--overlay_fg);
-	--chip_contrast-fg: var(--overlay_bg);
+	/* type on the veil is the white ink; the plate under the contrast state
+	   is stock, because a plate is a surface and not a mark */
+	--chip_quiet-fg: var(--process_white);
+	--chip_contrast-bg: var(--process_stock);
+	--chip_contrast-fg: var(--process_key);
 }
 
 /* With either panel up the header chip has nothing left to offer: the menu
@@ -431,7 +522,7 @@ html.is-contact-open .header-contact {
 	align-content: start;
 	gap: var(--space-2);
 	padding: var(--panel_pad);
-	color: var(--overlay_fg);
+	color: var(--process_white);
 	opacity: 0;
 	visibility: hidden;
 }
@@ -442,8 +533,8 @@ html.is-contact-open .overlay-contact {
 }
 
 .overlay-contact_lead {
-	max-inline-size: 30ch;
-	font-size: var(--fs-4);
+	max-inline-size: 36ch;
+	font-size: var(--fs-2);
 	line-height: var(--lh-body);
 	text-wrap: pretty;
 }
@@ -484,7 +575,7 @@ html.is-contact-open .overlay-contact ul {
 
 /* the number is the quieter half of the pair */
 html.is-contact-open .overlay-contact li+li {
-	font-size: var(--fs-3);
+	font-size: var(--fs-5);
 	line-height: var(--lh-body);
 }
 
@@ -551,7 +642,7 @@ html.is-contact-open .overlay-contact>p:last-child {
 /* ─── toggle: two lines that cross ─────────────────────────────────────── */
 
 .header-toggle {
-	--toggle_inline: 1.25rem;
+	--toggle_inline: 1.125rem;
 	--toggle_gap: .375rem;
 	--toggle_thick: 2px;
 	display: none;
@@ -630,7 +721,7 @@ html.is-contact-open .header-toggle_box::after {
 	display: grid;
 	align-content: end;
 	overflow: clip;
-	background-color: var(--cover_bg);
+	background-color: var(--process_magenta);
 	pointer-events: none;
 }
 
@@ -643,7 +734,7 @@ html:not(.is-cover) .intro-cover {
 	display: block;
 	inline-size: 100vw;
 	block-size: auto;
-	fill: var(--color_ink);
+	fill: var(--process_key);
 	/* an inline svg hides its overflow, which would cut each glyph off at the
 	   top edge of the viewBox the moment it starts rising. The cover itself
 	   clips, so letting them out of the box costs nothing. */
@@ -658,8 +749,8 @@ html:not(.is-cover) .intro-cover {
    the mark instead of staying a fixed number of pixels. */
 .intro-cover_mark path {
 	animation:
-		intro_letter var(--cover_in-dur) var(--cover_ease) calc(var(--group_delay, 0s) + var(--i, 0) * var(--drop_stagger)) backwards,
-		intro_rise var(--cover_dur) calc(var(--cover_delay) + var(--group_delay, 0s) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) both;
+		intro_letter var(--cover_in-dur) var(--ease-out) calc(var(--group_delay, 0s) + var(--i, 0) * var(--drop_stagger)) backwards,
+		intro_rise var(--cover_dur) calc(var(--cover_delay) + var(--group_delay, 0s) + var(--i, 0) * var(--drop_stagger)) var(--ease-out) both;
 }
 
 .intro-cover_mark path:nth-child(2) {
@@ -709,7 +800,7 @@ html:not(.is-cover) .intro-cover {
 .header-logo,
 .header-nav ul,
 .header-actions>* {
-	animation: chip_drop var(--chip_drop-dur) calc(var(--chip_drop-delay) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) backwards;
+	animation: chip_drop var(--chip_drop-dur) calc(var(--cover_life) + var(--i, 0) * var(--drop_stagger)) var(--ease-out) backwards;
 }
 
 /* Left to right across the header row. The nav's links count first and get
@@ -869,10 +960,10 @@ html.is-cover .header-logo {
 	   of that height the header's keep. The colours go through the tokens,
 	   so hover can still take the chip over to the item colour. */
 	.header-nav .nav-wrapper {
-		--nav_block: 1.6em;
+		--chip: 1.6em;
 		--mark_gap: .6em;
-		--chip_quiet-bg: var(--color_paper);
-		--chip_quiet-fg: var(--color_ink);
+		--chip_quiet-bg: var(--process_stock);
+		--chip_quiet-fg: var(--process_key);
 		padding-inline-end: .6em;
 		font-size: var(--fs-7);
 		line-height: var(--lh-tight);
@@ -890,7 +981,7 @@ html.is-cover .header-logo {
 
 	.header-nav [data-reveal]>* {
 		opacity: 1;
-		animation: chip_drop var(--chip_drop-dur) calc(var(--chip_drop-delay) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) backwards;
+		animation: chip_drop var(--chip_drop-dur) calc(var(--cover_life) + var(--i, 0) * var(--drop_stagger)) var(--ease-out) backwards;
 	}
 }
 

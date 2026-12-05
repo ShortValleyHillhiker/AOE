@@ -13,7 +13,7 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&display=swap">
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;500;600&display=swap">
 
 	<!-- Load order is the cascade here; nothing uses @import and only tokens.css
 	     is layered. reset first, then the tokens everything reads, then the page
@@ -84,6 +84,25 @@
 </head>
 
 <body>
+	<!-- The arrow, defined once. Every chip that points somewhere references
+	     this symbol rather than carrying its own copy of the path, and turns
+	     it with CSS - see the arrows section in header.css for which way each
+	     direction faces and why one shape covers all of them.
+
+	     Half a square, cut corner to corner: the right angle is at the top
+	     right and the acute corner at the bottom right is the one that
+	     points. Left alone it reads south-east; three eighths of a turn
+	     stands it on that corner as a flat-topped down arrow.
+
+	     It carries no fill of its own, so the fill set on the <svg> that
+	     uses it reaches the shape and currentColor resolves against the chip
+	     the arrow is sitting in. -->
+	<svg class="sprite" aria-hidden="true">
+		<symbol id="arrow" viewBox="0 0 10 10">
+			<polygon points="0,0 10,0 10,10" />
+		</symbol>
+	</svg>
+
 	<div class="intro-cover" aria-hidden="true">
 		<svg class="intro-cover_mark" viewBox="0 0 146.09 69.57">
             <path class="st0" d="M19.01 33.1c1.63-.09 2.84-1.54 2.66-3.16-3.98-34.76 31.65.47 7.2 4.04-43.82 6.39-12.07 41.68 11.75 34.65 17.8-5.26 25.42-23.46 20.18-42.13C55.57 7.85 38.03-3.56 21.64 1.04 8.83 4.64.51 16.97.0 31.09c-.06 1.65 1.35 2.98 2.99 2.89l16.02-.88zm20.84.54c.36.91 5.09 14.4.71 19.2-.37.41-2.59 2.76-5.79 2.31-3.84-.52-7.45-4.84-7.24-7.94.16-2.35 1.2-4.6 6.59-6.64 3.09-1.17 6.22-5.61 5.73-6.94z"></path>
@@ -160,7 +179,7 @@
 				     affordance for scrolling and nothing else: there is no
 				     information in it that is not already in the gesture. -->
 				<span class="canvas-cue nav-wrapper" data-reveal="fade-up" data-reveal-trigger=".intro"
-					aria-hidden="true">Skrolla ner ↓</span>
+					data-arrow="down" aria-hidden="true">Skrolla ner<svg class="arrow" aria-hidden="true"><use href="#arrow" /></svg></span>
 			</div>
 			<div class="statement">
 				<div class="statement-wrapper">
@@ -196,7 +215,7 @@
 								class="nav-mark" aria-hidden="true"></span>Till kampanj</a></p>
 				</article>
 
-				<p class="service-more"><a class="button ghost" href="#">Alla tjänster ↘</a></p>
+				<p class="service-more"><a class="button ghost" data-arrow="down-end" href="#">Alla tjänster<svg class="arrow" aria-hidden="true"><use href="#arrow" /></svg></a></p>
 			</div>
 		</section>
 
@@ -262,7 +281,7 @@
 					incidunt doloremque veniam doloribus ab blanditiis eaque omnis ducimus quod animi tempore cum eos
 					nemo quam? Det är vår Area Of Effect.</p>
 			</div>
-			<p class="about-more"><a class="button ghost" href="#">Mer om oss ↘</a></p>
+			<p class="about-more"><a class="button ghost" data-arrow="down-end" href="#">Mer om oss<svg class="arrow" aria-hidden="true"><use href="#arrow" /></svg></a></p>
 		</section>
 
 

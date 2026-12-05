@@ -14,17 +14,32 @@
 	gap: clamp(1.75rem, 5vh, 3rem);
 }
 
-/* a short measure makes it a block of type rather than a wide line */
+/* A short measure makes it a block of type rather than a wide line.
+
+   The colour is pinned, for the same reason the statement heading's is: this
+   is the other place the site puts big type straight onto the magenta, and
+   the magenta does not move with the scheme. Left to inherit --color_ink off
+   html it turned over with the page and came out white on magenta - 4.25:1,
+   which clears the 3:1 large-text bar and nothing else, and would have gone
+   to 3.31:1 the moment the dark ink was softened. K is 4.01:1 here and holds
+   whatever the scheme is doing.
+
+   Neither pole clears 4.5:1 on this ground, which is the same wall the two
+   buttons below hit - see .cta .button.ghost. They can wear a plate and a
+   display heading cannot, so this one leans on being large: 26px at the
+   narrowest viewport, 44px at 1024, against a 24px bar. If it is ever set
+   smaller than that it needs a different ground, not a different ink. */
 .cta-wrapper>h1 {
 	max-inline-size: 16ch;
 	text-wrap: balance;
+	color: var(--process_key);
 }
 
 .cta-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--nav_gap);
+	gap: var(--space-1);
 	padding-block-start: clamp(1.25rem, 3vh, 2rem);
 }
 
@@ -173,7 +188,7 @@ footer {
    under it and makes the pane taller than it should be.
 
    Hidden until the worker has drawn its first frame and set [data-ready];
-   until then the flat --canvas_bg on the pane is what shows, so a browser
+   until then the flat --process_magenta on the pane is what shows, so a browser
    without OffscreenCanvas gets a plain red field rather than a transparent
    hole.
    ─────────────────────────────────────────────────────────── */
@@ -185,8 +200,10 @@ footer {
 	   scroll, so a canvas one viewport tall would strand a dotless strip along
 	   the bottom edge at just the point the drift has run out */
 	block-size: calc(100lvh + var(--canvas_drift));
-	background-color: var(--canvas_bg);
-	color: var(--canvas_dot);
+	background-color: var(--process_magenta);
+	/* K, not --color_ink: this is the ink canvas.js draws the glyphs in and
+	   it is laid on magenta, which does not move with the scheme. */
+	color: var(--process_key);
 	opacity: 0;
 	transition: opacity var(--canvas_reveal) var(--ease-out);
 
@@ -270,7 +287,7 @@ footer {
 
 /* ─── the scroll cue ──────────────────────────────────────────────────────
    A chip at the foot of the first screen, in the same margin the header row
-   keeps at the head: --gutter * 2 up from the pane's bottom edge, which is
+   keeps at the head: --space-2 * 2 up from the pane's bottom edge, which is
    where that edge is at rest once the pane's own drift allowance is taken off
    it. So the two read as a pair holding the screen between them.
 
@@ -294,7 +311,7 @@ footer {
 
 .canvas-cue {
 	position: absolute;
-	inset-block-end: calc(var(--canvas_drift) + var(--gutter) * 2);
+	inset-block-end: calc(var(--canvas_drift) + var(--space-2) * 2);
 	inset-inline: 0;
 	margin-inline: auto;
 	inline-size: fit-content;
@@ -347,7 +364,7 @@ html.is-scrolled .canvas-cue {
 }
 
 .statement::before {
-	--statement_fade-color: var(--color_ground);
+	--statement_fade-color: var(--process_magenta);
 	--statement_range: entry 50% exit 100%;
 	margin-bottom: -2px;
 }
@@ -384,7 +401,7 @@ html.is-scrolled .canvas-cue {
 .statement-wrapper {
 	position: relative;
 	min-block-size: 150svh;
-	background-color: var(--color_ground);
+	background-color: var(--process_magenta);
 }
 
 .statement-sentinel {
@@ -399,10 +416,22 @@ html.is-scrolled .canvas-cue {
 	inset-inline-start: 50%;
 	padding: 1rem;
 	inline-size: 100%;
-	/* the type is set here, on the same box as the measure: ch resolves
+	/* The type is set here, on the same box as the measure: ch resolves
 	   against this element's own font, so sizing the h1 instead would
-	   compute 60ch at the inherited body size and cut the line short */
-	font-family: var(--font-serif);
+	   compute 60ch at the inherited body size and cut the line short.
+
+	   The display face, which is the page's other voice rather than a third
+	   one brought in for one block - this used to be a serif that no other
+	   rule named. It is set apart from the headings by weight instead of by
+	   family: --statement_weight, not --display_weight. See typography.css.
+
+	   Because ch follows the font, the measure moved with the family: a ch in
+	   Plex Sans is .594em against the serif's .631em, so 60 of them is about
+	   6% narrower than it was. The count is left alone because the line it
+	   buys is still right, but changing the family here is always also
+	   changing the measure, and a proportional face fits more words into the
+	   same 60ch than the mono one would. */
+	font-family: var(--font-display);
 	font-size: var(--fs-8);
 	max-inline-size: 60ch;
 	text-align: center;
@@ -413,18 +442,22 @@ html.is-scrolled .canvas-cue {
 	/* The wrapper owns the type, so the h1 takes all of it from there. The
 	   family has to be said out loud: typography.css puts the display face on
 	   h1 itself, and a rule on the element beats anything inherited from a
-	   parent however specific that parent's selector is. This is the one
-	   heading on the site that is not in the display face. */
+	   parent however specific that parent's selector is. The weight has to be
+	   said here for the same reason, and it is the one thing that sets this
+	   heading apart from every other one: same family, its own weight. */
 	font-family: inherit;
 	font-size: inherit;
-	font-weight: normal;
+	font-weight: 400;
+	line-height: 1.35;
 	/* h1 carries a 42ch cap of its own; the wrapper owns the measure */
 	max-inline-size: none;
-	/* ink, not paper: against the ground this sits on, paper is 4.3:1 and ink
-	   is 4.0:1, and neither clears 4.5 - but this is the largest type on the
+	/* K, not stock: against the ground this sits on, stock is 4.3:1 and K is
+	   4.0:1, and neither clears 4.5 - but this is the largest type on the
 	   site by a long way, so the 3:1 bar for large text is the one that
-	   applies and ink is the better half of the pair against the colour. */
-	color: var(--color_ink);
+	   applies and K is the better half of the pair against the colour. It
+	   names the ink rather than --color_ink because the ground is magenta in
+	   either scheme, so this heading does not turn over with the page. */
+	color: var(--process_key);
 }
 
 @supports (animation-timeline: view()) {
@@ -543,7 +576,7 @@ html.is-scrolled .canvas-cue {
    with the same label colour on the same plate */
 .service-item .nav-wrapper {
 	--nav_bg: var(--mark_color);
-	--nav_fg: var(--color_mark-text);
+	--nav_fg: var(--process_key);
 	--mark_bg: var(--mark_shade);
 	--mark_fg: var(--mark_color);
 
@@ -745,20 +778,23 @@ html.is-scrolled .canvas-cue {
 
 /* ─── posts grid ──────────────────────────────────────────────────────────── */
 
+/* The column gap is --layout_space, the page's own one, so the posts line up
+   with everything else on the grid; --posts-grid_drop is the row gap, which is
+   much larger and is this grid's alone. The column gap used to be aliased to
+   --posts-grid_gutter here, which held nothing but --layout_space. */
 .posts-grid_wrapper {
-	--posts-grid_gutter: var(--layout_space);
 	--posts-grid_drop: clamp(2.875rem, 5vw, 5.5rem);
 
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	grid-auto-flow: row dense;
-	gap: var(--posts-grid_drop) var(--posts-grid_gutter);
+	gap: var(--posts-grid_drop) var(--layout_space);
 }
 
 .posts-grid_item {
 	position: relative;
 	display: grid;
-	gap: var(--posts-grid_gutter);
+	gap: var(--layout_space);
 	align-content: start;
 }
 

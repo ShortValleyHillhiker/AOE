@@ -29,9 +29,22 @@ html {
 	   file decides where things go, not how they are set. text-size-adjust
 	   was a second copy of the one in reset.css. */
 
+	/* Both schemes are supported, so say so: this is what puts the form
+	   controls, the scrollbars and the canvas's own backdrop on the right
+	   side of the line, none of which this stylesheet paints. */
+	color-scheme: light dark;
+
+	/* The page's text colour, which nothing was setting. Every chip names its
+	   own --nav_fg, so the header looked deliberate while the body copy, the
+	   headings and the footer were all running on the UA default - pure black
+	   rather than the ink the rest of the page is drawn in. That is a half
+	   shade in the light scheme and the whole of the thing in the dark one,
+	   where an unset colour would leave black type on a dark section. */
+	color: var(--color_ink);
+
 	/* the ground the page is laid on: main covers all of it, so this is what
 	   the sticky cta is seen against and what an overscroll uncovers */
-	background-color: var(--color_ground);
+	background-color: var(--process_magenta);
 }
 
 
@@ -142,7 +155,7 @@ main>section:last-of-type {
 
 .intro {
 	position: relative;
-	background-color: var(--intro_bg);
+	background-color: var(--process_magenta);
 }
 
 .canvas-wrapper {
@@ -157,6 +170,6 @@ main>section:last-of-type {
 	min-block-size: calc(100lvh + var(--canvas_drift));
 	/* what shows until the worker has drawn its first frame, and what shows
 	   instead of the grid on a browser with no OffscreenCanvas: a flat field
-	   of the accent rather than a transparent hole */
-	background-color: var(--canvas_bg);
+	   of the ground rather than a transparent hole */
+	background-color: var(--process_magenta);
 }

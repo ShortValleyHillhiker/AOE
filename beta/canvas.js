@@ -6,10 +6,20 @@
  * px tokens (the intro is sticky and in the flow here, so lvh is stable and
  * nothing needs measuring), no Lenis.
  *
- * Nothing here hardcodes a colour. --canvas_bg is read off the canvas
- * element's own computed background, --canvas_dot sets the black glyph ink,
- * and the CMY fills are read straight off the palette's --process_* tokens
- * (see tokens.css). Change a token and the field follows on the next load.
+ * Nothing here hardcodes a colour. The field's background is read off the
+ * canvas element's own computed background, the glyph ink off --process_key,
+ * and the CMY fills straight off the palette's --process_* tokens (see
+ * tokens.css). Change a token and the field follows on the next load.
+ *
+ * These are the palette's own names, not a --canvas_* set of its own: the
+ * canvas tokens held nothing but copies of these, so the only thing a second
+ * set bought was two places to change one colour.
+ *
+ * All four are pinned values rather than scheme roles, which is the point:
+ * the field is magenta in both schemes, so its dots stay K. Reading
+ * --color_ink here would draw white dots on magenta the moment the user is
+ * in dark mode, and the worker caches the colour at startup, so it would
+ * not even be a flicker - it would be the whole field.
  *
  * CSP-safe: no inline script, no innerHTML, styles only via the CSSOM.
  */
@@ -77,7 +87,7 @@ function tokenColor(name, fallback) {
 function canvasColors(canvas) {
   return {
     bg: toHex(getComputedStyle(canvas).backgroundColor, '#161513'),
-    shape: tokenColor('--canvas_dot', '#000000'),
+    shape: tokenColor('--process_key', '#1c1c1c'),
     cmy: [
       tokenColor('--process_cyan', '#00aeef'),
       tokenColor('--process_magenta', '#ec008c'),
@@ -89,7 +99,7 @@ function canvasColors(canvas) {
 export function initDotGrid(canvas) {
   // OffscreenCanvas in a worker is the whole technique (Safari 16.4+).
   // Without it the canvas never reports ready, so the CSS leaves it at
-  // opacity 0 and the flat --canvas_bg behind it is what you see.
+  // opacity 0 and the flat --process_magenta behind it is what you see.
   if (
     !canvas ||
     typeof Worker !== 'function' ||

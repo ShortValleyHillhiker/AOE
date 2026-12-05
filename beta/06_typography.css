@@ -28,12 +28,17 @@
 /* ─── the families ────────────────────────────────────────────────────────── */
 
 html {
-	/* The fallbacks matter more than usual: mono is the page's body copy, so
+	/* Two faces, which is the whole typographic system: mono for everything
+	   the page says, sans for the headings that announce it. There was a
+	   third - a serif, read by exactly one rule, the statement - and the
+	   statement is in mono now, so the stack went with it. A face that one
+	   block uses is a face the page has to load and a reader has to learn.
+
+	   The fallbacks matter more than usual: mono is the page's body copy, so
 	   if Plex Mono is slow the swap lands on a metric-similar face rather
 	   than on whatever the platform calls "monospace". */
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 	--font-display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-	--font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
 
 	/* The headings' one weight. Condensed at 600 has the presence a heading
 	   needs without going to 700, which at these sizes closes the counters up
