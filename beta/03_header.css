@@ -21,6 +21,8 @@
 /* ─── header: chips, overlay, toggle, load cover ───────────────────────────
    State lives on <html>:
    .is-cover         logo parked at the bottom of the viewport (inline script)
+   .is-no-cover      the cover is not playing at all: seen this session, or
+                     reduced motion asked for
    .is-nav-open      mobile menu open
    .is-contact-open  contact panel open
    ───────────────────────────────────────────────────────────────────────── */
@@ -30,8 +32,11 @@ html {
 	--nav_block: var(--chip);
 	--nav_pad: calc(var(--chip-pad) * 1.5);
 	--nav_gap: var(--space-1);
-	--nav_bg: var(--color_paper);
-	--nav_fg: var(--color_ink);
+	/* --nav_bg and --nav_fg are not set here any more. The chip resolves them
+	   from the plate tokens in tokens.css, and it does it on itself, so that a
+	   surface or a component can re-declare a plate and have every state of
+	   the chip follow from it. Set here they would resolve once, on <html>,
+	   and arrive downstream as a flat colour nothing could redirect. */
 
 	/* overlay: mobile menu + contact panel */
 	--overlay_bg: var(--color_ink);
@@ -80,6 +85,15 @@ html {
 	/* the header's chips arrive as the cover clears, never behind it */
 	--chip_drop-dur: 210ms;
 	--chip_drop-delay: var(--cover_life);
+}
+
+/* With no cover there is nothing in front of the page and so nothing for the
+   header to be waiting on. Zeroing the one token is the whole of it: the
+   chips still drop in, they just stop queueing behind a layer that was never
+   drawn. Everything downstream reads --cover_life, so nothing else has to
+   know the cover was skipped. */
+html.is-no-cover {
+	--cover_life: 0ms;
 }
 
 .header-wrapper {
@@ -171,6 +185,21 @@ header {
    belongs to the header. */
 .nav-wrapper,
 .button {
+	/* at rest a chip is the quiet plate, whatever the surface has decided
+	   that is */
+	--nav_bg: var(--chip_quiet-bg);
+	--nav_fg: var(--chip_quiet-fg);
+
+	/* The chip changes plate for three different reasons now - hover, the
+	   overlay opening, and the ground passing underneath - and only one of
+	   them is a thing you did. An instant swap reads as a glitch for the
+	   other two, so the plate is always crossed rather than cut. --hover has
+	   been sitting in tokens.css unused for exactly this. */
+	transition:
+		background-color var(--hover),
+		box-shadow var(--hover),
+		color var(--hover);
+
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -184,31 +213,46 @@ header {
 	white-space: nowrap;
 }
 
-/* the header snaps between its states - over the overlay, on hover, either
-   way. Buttons are the one place a chip still eases. */
-.button {
-	transition: background-color var(--hover), color var(--hover);
-}
-
+/* and on hover it is the contrast plate: one move, in one direction, on every
+   surface. On the white sections that comes out an ink block, over the dark
+   overlay a paper one, and neither rule has to be written twice. */
 a.nav-wrapper:hover,
 button.nav-wrapper:hover,
 .button:hover {
-	--nav_bg: var(--color_ink);
-	--nav_fg: var(--color_paper);
-	text-decoration: none;
+	--nav_bg: var(--chip_contrast-bg);
+	--nav_fg: var(--chip_contrast-fg);
+	text-decoration: underline;
 }
 
-/* The quiet variant: no fill, just a ring. It is the one that works on the
-   white sections, where the default paper fill would be invisible - so it is
-   what the services and about blocks use, and what the CTA's second choice
-   has always used. Hover drops the ring and takes the solid fill from the
-   rule above, so the two states are ring then block. */
-.button.ghost {
+/* The outline variant: no plate, just a ring - the contrast plate drawn as an
+   edge rather than filled. It is the one that works on the white sections,
+   where a paper plate would be invisible, so it is what the services and the
+   about block use and what the CTA's second choice has always used. Ring,
+   then block.
+
+   Both states name the plate rather than a colour, which is what lets the one
+   class sit on white, on the cyan cta and on the dark overlay. The ring is
+   drawn from the token too, not from currentColor: that way it cannot drift
+   away from the fill it is standing in for.
+
+   The hover is spelled out here instead of being left to the rule above,
+   which is where this was broken. `.button.ghost` and `.button:hover` are
+   both one class and one more selector, so at equal specificity the later of
+   the two won - and .ghost is later. A ghost therefore hovered to
+   `transparent` with the hover's paper text on top of it: white on white on
+   the services and about blocks, where the fill was the only thing that would
+   have carried it. */
+.button.ghost,
+.nav-wrapper.ghost {
 	--nav_bg: transparent;
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+	--nav_fg: var(--chip_contrast-bg);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip_contrast-bg) 45%, transparent);
 }
 
-.button.ghost:hover {
+.button.ghost:hover,
+.nav-wrapper.ghost:hover {
+	--nav_bg: var(--chip_contrast-bg);
+	--nav_fg: var(--chip_contrast-fg);
 	box-shadow: none;
 }
 
@@ -253,6 +297,9 @@ button.nav-wrapper:hover,
 	align-self: stretch;
 	inline-size: var(--mark_box);
 	background-color: var(--mark_bg);
+	/* on the same clock as the chip it sits in, or the square arrives before
+	   the plate it is cut out of */
+	transition: background-color var(--hover);
 }
 
 /* and the shape inside it */
@@ -265,6 +312,7 @@ button.nav-wrapper:hover,
 	block-size: var(--mark_shape);
 	translate: -50% -50%;
 	background-color: var(--mark_fg);
+	transition: background-color var(--hover);
 }
 
 /* At one width the three read as different weights, so each is sized against
@@ -287,19 +335,17 @@ button.nav-wrapper:hover,
 	translate: -50% -56%;
 }
 
-/* hover turns the square inside out and carries its colour into the chip */
+/* Hover turns the square inside out and carries its colour into the chip. A
+   mark plate is a surface of its own, and the label on it is --color_mark-text
+   for all three colours - the yellow chip used to be carved out here as the
+   one paper could not sit on, which only hid the fact that it cannot sit on
+   cyan either. One value, and it is the same value the services register
+   already used on the same three plates. */
 a.nav-wrapper[data-mark]:hover {
 	--nav_bg: var(--mark_color);
-	--nav_fg: var(--color_paper);
+	--nav_fg: var(--color_mark-text);
 	--mark_bg: var(--mark_shade);
 	--mark_fg: var(--mark_color);
-}
-
-/* process yellow is the one of the three that paper cannot sit on - white on
-   it is barely a colour pair at all - so the yellow chip turns over to ink
-   instead. Same move, read the other way round. */
-a.nav-wrapper[data-mark="triangle"]:hover {
-	--nav_fg: var(--color_ink);
 }
 
 /* ─── overlay ──────────────────────────────────────────────────────────── */
@@ -343,17 +389,31 @@ html.is-contact-open {
 	overflow: clip;
 }
 
-/* over the dark overlay the chips drop their fill and go white, so the logo,
-   the contact link and the toggle sit straight on the overlay */
+/* The overlay is the page's one dark surface, so it swaps the two plates and
+   then says nothing at all about buttons: the quiet plate drops to no plate,
+   which is what puts the logo, the contact link and the toggle straight onto
+   the overlay, and the contrast plate is paper.
+
+   It used to hand the chips a transparent fill and white text directly, which
+   left their hover still reaching for ink from the rule above - an ink block
+   on an ink overlay, so the only thing a hover did up here was underline. */
 html.is-nav-open,
 html.is-contact-open {
-	--nav_bg: transparent;
-	--nav_fg: var(--color_paper);
+	--chip_quiet-bg: transparent;
+	--chip_quiet-fg: var(--overlay_fg);
+	--chip_contrast-bg: var(--overlay_fg);
+	--chip_contrast-fg: var(--overlay_bg);
 }
 
-/* the open menu carries the contact details at its foot, so the header chip
-   has nothing left to offer: hidden, not removed, so the row holds still */
-html.is-nav-open .header-contact {
+/* With either panel up the header chip has nothing left to offer: the menu
+   carries the contact details at its foot and the contact panel is nothing
+   else, so in both cases the way to the studio is already on screen and the
+   chip is only a second door into the room you are standing in. It used to
+   hang on the menu alone, which left it sitting over the panel it opens.
+   Hidden rather than removed, so the row holds still and the toggle beside it
+   does not move. */
+html.is-nav-open .header-contact,
+html.is-contact-open .header-contact {
 	visibility: hidden;
 }
 
@@ -498,6 +558,22 @@ html.is-contact-open .overlay-contact>p:last-child {
 	cursor: pointer;
 }
 
+/* The bars already cross for either panel, at any width - but above 48em the
+   control they cross on was not in the row, because up there it is the menu
+   button and the menu is the row. That left the contact panel, which opens at
+   every width, with no visible way out of it: escape, or a guess at the scrim.
+
+   So the toggle is in the row whenever there is something to close, whatever
+   the width. It costs the layout nothing: the contact chip beside it is
+   hidden at the same moment and keeps its place, .header-actions is held to
+   the end of its column, and the cross simply takes the right edge the chip
+   was never using. Below 48em none of this applies - down there it is the
+   menu button and it is always there. */
+html.is-nav-open .header-toggle,
+html.is-contact-open .header-toggle {
+	display: inline-flex;
+}
+
 .header-toggle_box {
 	position: relative;
 	display: block;
@@ -582,8 +658,16 @@ html:not(.is-cover) .intro-cover {
    the mark instead of staying a fixed number of pixels. */
 .intro-cover_mark path {
 	animation:
-		intro_letter var(--cover_in-dur) var(--cover_ease) calc(var(--i, 0) * var(--drop_stagger)) backwards,
-		intro_rise var(--cover_dur) calc(var(--cover_delay) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) both;
+		intro_letter var(--cover_in-dur) var(--cover_ease) calc(var(--group_delay, 0s) + var(--i, 0) * var(--drop_stagger)) backwards,
+		intro_rise var(--cover_dur) calc(var(--cover_delay) + var(--group_delay, 0s) + var(--i, 0) * var(--drop_stagger)) var(--cover_ease) both;
+}
+
+.intro-cover_mark path:nth-child(2) {
+	--group_delay: 25ms;
+}
+
+.intro-cover_mark path:nth-child(3) {
+	--group_delay: 50ms;
 }
 
 @keyframes intro_letter {
@@ -596,10 +680,10 @@ html:not(.is-cover) .intro-cover {
 		opacity: 1;
 	}
 
-	33% {
+	35% {
 		translate: 0 -9px;
 	}
-	66% {
+	65% {
 		translate: 0 -9px;
 	}
 
@@ -787,8 +871,8 @@ html.is-cover .header-logo {
 	.header-nav .nav-wrapper {
 		--nav_block: 1.6em;
 		--mark_gap: .6em;
-		--nav_bg: var(--color_paper);
-		--nav_fg: var(--color_ink);
+		--chip_quiet-bg: var(--color_paper);
+		--chip_quiet-fg: var(--color_ink);
 		padding-inline-end: .6em;
 		font-size: var(--fs-7);
 		line-height: var(--lh-tight);

@@ -1,11 +1,3 @@
-:root {
-    --canvas_bg: #00aeef;
-    --canvas_dot: #161513;
-    --canvas_c: #00aeef;
-    --canvas_m: #ec008c;
-    --canvas_y: #fff200;
-}
-
 /* tokens.css - the type scale, the spacing scale and the few shared metrics.
    Everything here is a value with no opinion about where it is used.
 
@@ -161,14 +153,58 @@
 		--color_mark-triangle: var(--process_yellow);
 		--color_mark-square: var(--process_cyan);
 
-		/* the intro field. Cyan is the one process colour that works as a ground:
-		   magenta at this size is a wall, and yellow cannot carry ink dots. */
-		--intro_bg: var(--process_cyan);
+		/* and the one colour that is ever set ON a mark plate. All three
+		   process colours are far lighter than the key, so ink is the only
+		   one of the two poles that reads on any of them - paper on cyan is
+		   2.5:1, and on yellow it is barely a colour pair at all. One value
+		   for the three, so a magenta chip in the header and a magenta chip
+		   in the services register say the same thing. */
+		--color_mark-text: var(--color_ink);
 
-		/* the dot grid. canvas.js reads these - the background off the canvas
-		   element's own computed style, the dot tones off these names directly.
-		   Only --canvas_dot is required; define -2 and -3 and every cell picks
-		   one of the three tones, undefine them and it falls back to the one. */
+		/* ─── the chip's two plates ──────────────────────────────────────
+		   Every button on the site is the same box - the chip - and it has
+		   only ever had two colourways: a paper plate with ink on it, and an
+		   ink plate with paper on it. Which of the two is which depends on
+		   what the chip is lying on, so the pair is named for the job rather
+		   than for the colour:
+
+		     quiet     the plate that sits ON the surface
+		     contrast  the plate that reads AGAINST it
+
+		   On a light ground - paper, and process cyan - quiet is paper and
+		   contrast is ink. On a dark ground the two swap, and the surface
+		   declares that swap once and says nothing else about buttons (see
+		   html.is-nav-open in header.css). Nothing downstream names a colour
+		   again: a chip at rest is the quiet plate, hover is the contrast
+		   plate, and .ghost is the contrast plate drawn as a ring. That is
+		   the whole system, and it is why a button never has to know which
+		   section it is standing in.
+		   ──────────────────────────────────────────────────────────────── */
+		--chip_quiet-bg: var(--color_paper);
+		--chip_quiet-fg: var(--color_ink);
+		--chip_contrast-bg: var(--color_ink);
+		--chip_contrast-fg: var(--color_paper);
+
+		/* The intro field. Cyan is the one process colour that works under the
+		   dot grid: magenta at that size is a wall, and yellow cannot carry ink
+		   dots. */
+		--intro_bg: var(--color_ground);
+
+		/* And the page's own ground - what is behind main, so what the sticky
+		   cta is seen on and what the overscroll shows. Magenta is a wall,
+		   which is the point: it is a flat field at the end of the page rather
+		   than a texture you read anything out of, and it answers the cyan the
+		   page opened on. Anything set on it wears a plate - see .cta in
+		   sections.css for why the ring variant cannot be used down there. */
+		--color_ground: var(--process_magenta);
+
+		/* The dot grid. canvas.js reads the background off the canvas element's
+		   own computed style and the ink off --canvas_dot; the three process
+		   colours it fills with it now reads straight off the palette above,
+		   so there is no second set of CMY values to keep in step with this
+		   one. Only --canvas_dot is required; define -2 and -3 and every cell
+		   picks one of the three tones, undefine them and it falls back to the
+		   one. */
 		--canvas_bg: var(--intro_bg);
 		--canvas_dot: var(--color_ink);
 		/* --canvas_dot-2: ...; */

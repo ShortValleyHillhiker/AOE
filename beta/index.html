@@ -29,9 +29,46 @@
 	<script src="reveal.js" defer></script>
 	<script src="nav.js" defer></script>
 	<script src="canvas.js" type="module"></script>
+	<!-- The cover is a first impression, and it only gets the one. It plays on
+	     arrival and then not again for the rest of the session: come back to
+	     this page in the same tab - from a case, from the back button - and it
+	     has nothing left to say, so the page is simply there.
+
+	     The flag is written half a second in rather than on load, so a visit
+	     that was never really a visit does not spend it: a reload on top of a
+	     reload, a tab opened and shut again, a link followed straight back
+	     out. Session storage rather than local, because "again" means this
+	     visit - tomorrow it is a first impression once more.
+
+	     Inline and in the head because the class decides whether the cover is
+	     painted at all, and that cannot wait for a module to load. -->
 	<script>
-		if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		(() => {
 			const root = document.documentElement;
+			const KEY = "aoe:visited";
+
+			// Any of these can throw rather than return null - a blocked
+			// storage, a sandboxed frame - and a first impression is the side
+			// to fail on, so an unreadable store simply means a first visit.
+			const read = () => {
+				try { return sessionStorage.getItem(KEY) === "true"; } catch { return false; }
+			};
+			const write = () => {
+				try { sessionStorage.setItem(KEY, "true"); } catch { }
+			};
+
+			const seen = read();
+			setTimeout(write, 500);
+
+			if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+				// No cover, and so nothing for the header to wait behind:
+				// the chips take their delay from --cover_life, and left at
+				// its full value it would hold the row back for most of a
+				// second against a page that is already there.
+				root.classList.add("is-no-cover");
+				return;
+			}
+
 			const ms = (name) => {
 				const raw = getComputedStyle(root).getPropertyValue(name).trim();
 				const value = parseFloat(raw) * (raw.endsWith("ms") ? 1 : 1000);
@@ -42,15 +79,15 @@
 			// The chips take their delay from the same token: whatever this
 			// is, the header starts arriving as the cover goes, not behind it.
 			setTimeout(() => root.classList.remove("is-cover"), ms("--cover_life"));
-		}
+		})();
 	</script>
 </head>
 
 <body>
 	<div class="intro-cover" aria-hidden="true">
 		<svg class="intro-cover_mark" viewBox="0 0 146.09 69.57">
-            <path class="st0" d="M102.24 26.59C97 7.93 79.67-3.54 63.56.99 47.44 5.51 38.61 24.31 43.85 42.98c5.24 18.67 22.56 30.13 38.68 25.61 16.12-4.53 24.95-23.33 19.71-42zM78.81 55.31c-4.92 1.38-11.49-6.69-14.67-18.02-3.19-11.34-1.77-21.64 3.14-23.03 4.92-1.38 11.49 6.69 14.67 18.02 3.19 11.34 1.77 21.64-3.14 23.03z"></path>
             <path class="st0" d="M19.01 33.1c1.63-.09 2.84-1.54 2.66-3.16-3.98-34.76 31.65.47 7.2 4.04-43.82 6.39-12.07 41.68 11.75 34.65 17.8-5.26 25.42-23.46 20.18-42.13C55.57 7.85 38.03-3.56 21.64 1.04 8.83 4.64.51 16.97.0 31.09c-.06 1.65 1.35 2.98 2.99 2.89l16.02-.88zm20.84.54c.36.91 5.09 14.4.71 19.2-.37.41-2.59 2.76-5.79 2.31-3.84-.52-7.45-4.84-7.24-7.94.16-2.35 1.2-4.6 6.59-6.64 3.09-1.17 6.22-5.61 5.73-6.94z"></path>
+            <path class="st0" d="M102.24 26.59C97 7.93 79.67-3.54 63.56.99 47.44 5.51 38.61 24.31 43.85 42.98c5.24 18.67 22.56 30.13 38.68 25.61 16.12-4.53 24.95-23.33 19.71-42zM78.81 55.31c-4.92 1.38-11.49-6.69-14.67-18.02-3.19-11.34-1.77-21.64 3.14-23.03 4.92-1.38 11.49 6.69 14.67 18.02 3.19 11.34 1.77 21.64-3.14 23.03z"></path>
             <path class="st0" d="M127.07 36.47c-1.63.09-2.84 1.54-2.66 3.16 3.98 34.76-31.65-.47-7.2-4.04C161.03 29.2 129.28-6.09 105.46.94 87.66 6.2 80.04 24.4 85.28 43.07c5.24 18.66 22.78 30.07 39.16 25.47 12.81-3.6 21.13-15.93 21.64-30.06.06-1.65-1.35-2.98-2.99-2.89l-16.02.88zm-20.84-.54c-.36-.91-5.09-14.4-.71-19.2.37-.41 2.59-2.76 5.79-2.31 3.84.52 7.45 4.84 7.24 7.94-.16 2.35-1.2 4.6-6.59 6.64-3.09 1.17-6.22 5.61-5.73 6.94z"></path>
         </svg>
 	</div>
@@ -107,12 +144,23 @@
 
 	<main>
 		<section class="intro">
+			<!-- 25px down the page: while this is still on screen the page has
+			     not really been moved, and the scroll cue stays. -->
+			<span class="intro-sentinel" aria-hidden="true"></span>
 			<div class="canvas-wrapper">
 				<!-- the dot grid. data-variant picks the procedural field: drift,
 				     uniform or flat. aria-hidden because it is texture - there is
 				     nothing in it to read, and the statement says what the section
 				     means. -->
 				<canvas class="field" data-variant="drift" aria-hidden="true"></canvas>
+
+				<!-- the way in. A chip like any other, parked in the same margin
+				     at the foot that the header row sits in at the head, and
+				     gone the moment you take it up. aria-hidden because it is an
+				     affordance for scrolling and nothing else: there is no
+				     information in it that is not already in the gesture. -->
+				<span class="canvas-cue nav-wrapper" data-reveal="fade-up" data-reveal-trigger=".intro"
+					aria-hidden="true">Skrolla ner ↓</span>
 			</div>
 			<div class="statement">
 				<div class="statement-wrapper">
@@ -126,8 +174,8 @@
 		</section>
 
 		<section class="service">
-			<h2 class="service-statement" data-reveal="rise-words" data-reveal-trigger=".service">
-				Våra tjänster lägger en jorbävningssäker grund som låter dig bygga ditt varumärke långt fram i tiden.
+			<h2 class="service-statement" data-reveal="rise-words" data-reveal-trigger=".statement::after">
+				Våra tjänster lägger en jordbävningssäker grund som låter dig bygga ditt varumärke långt fram i tiden.
 			</h2>
 
 			<div class="service-register" data-reveal="stagger" data-reveal-trigger=".service">
@@ -192,8 +240,11 @@
 					<a href="#"></a>
 					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
 				</div>
-				<div class="case-grid_item" data-reveal="fade-up">
-					<img src="https://picsum.photos/1500/1200?random=8" alt="Lorem ipsum" loading="lazy">
+				<div class="case-grid_item double" data-reveal="fade-up">
+					<div class="img-wrapper">
+						<img src="https://picsum.photos/1500/1200?random=8" alt="Lorem ipsum" loading="lazy">
+						<img src="https://picsum.photos/1500/1200?random=15" alt="Lorem ipsum" loading="lazy">
+					</div>
 					<a href="#"></a>
 					<p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
 				</div>
@@ -246,9 +297,17 @@
 		</section>
 
 		<footer>
-			<div>animated words A, O, E</div>
-			<div>Contact information</div>
-			<div>Social media</div>
+			<ul class="footer-list">
+				<li><a href="mailto:hej@aoestudio.se">hej@aoestudio.se</a></li>
+				<li><a href="tel:+46700000000">+46 70 000 00 00</a></li>
+				<li>Storgatan 1, 211 00 Malmö</li>
+			</ul>
+
+			<ul class="footer-list">
+				<li><a href="#">Instagram</a></li>
+				<li><a href="#">LinkedIn</a></li>
+				<li><a href="#">Behance</a></li>
+			</ul>
 		</footer>
 		<span class="cta-sentinel" aria-hidden="true"></span>
 	</main>

@@ -15,6 +15,10 @@
                 is meant to be felt rather than scanned, and it keeps the face
                 it already had - see .statement-heading in sections.css.
 
+   The one thing that moves between them is the email address: it is body copy
+   by rank and a headline by job, so it is set in display wherever it appears.
+   See the mailto rule at the foot of this file.
+
    Loaded last and unlayered, so these win over a component's own type rules
    at equal specificity. A component that needs to disagree says so with a
    more specific selector, which is exactly how the statement keeps its serif.
@@ -103,4 +107,23 @@ small {
 
 ul, ol {
 	padding-inline-start: 1.2em;
+}
+
+
+/* ─── the address ─────────────────────────────────────────────────────────── */
+
+/* The one line on the page you are meant to do something with, so it is set
+   apart from the voice around it rather than only made bigger: display, the
+   headings' face, because at the size the contact panel gives it that is what
+   it is. Against the mono phone number beneath it the two stop reading as one
+   list, which is the whole point - the address becomes the thing you came for.
+
+   Matched on the href rather than on a class so it holds wherever the address
+   turns up: the panel, the foot of the open menu, the footer. Weight and
+   tracking come with the face, because the page's own -.04em is cut for mono
+   and a proportional sans at this size does not want anything like it. */
+a[href^="mailto:"] {
+	font-family: var(--font-display);
+	font-weight: var(--display_weight);
+	letter-spacing: var(--track-tight);
 }

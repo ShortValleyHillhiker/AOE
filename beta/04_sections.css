@@ -28,6 +28,54 @@
 	padding-block-start: clamp(1.25rem, 3vh, 2rem);
 }
 
+/* On a coloured ground the ring variant is not available. A ghost puts its
+   label straight on whatever is behind it, and against process magenta that
+   is 4.0:1 in ink and 4.3:1 in paper - neither pole clears the 4.5:1 this size
+   of text has to have, so there is no colour to give it. Both buttons wear a
+   plate instead: the label is then on paper or on ink at full contrast, and it
+   is only the plate that meets the magenta, where 3:1 is the bar and both
+   poles pass it.
+
+   So down here the second button takes the contrast plate rather than drawing
+   it as an edge, and hover swaps the two buttons past each other instead of
+   filling one in. Same two plates, same pair, and the hierarchy still reads -
+   it is paper against ink rather than solid against outline. */
+.cta .button.ghost {
+	--nav_bg: var(--chip_contrast-bg);
+	--nav_fg: var(--chip_contrast-fg);
+	box-shadow: none;
+}
+
+.cta .button.ghost:hover {
+	--nav_bg: var(--chip_quiet-bg);
+	--nav_fg: var(--chip_quiet-fg);
+}
+
+
+/* ─── footer ───────────────────────────────────────────────────────────────
+   The last thing in main, and deliberately the quietest: the cta underneath
+   is doing the asking and the header carries the name, so all that is left
+   down here is the two lists you go looking for - how to reach the studio,
+   and where else it is. One row that wraps, held to its two ends.
+   ───────────────────────────────────────────────────────────────────────── */
+
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+	justify-content: space-between;
+	gap: var(--space-3) var(--layout_space);
+	padding-block: 0 var(--space-3);
+}
+
+.footer-list {
+	display: grid;
+	gap: var(--space-1);
+	list-style: none;
+	padding: unset;
+	font-size: var(--fs-1);
+}
+
 /* ─── about: swiss column grid ──────────────────────────────────────────────
    A 12-column field. The heading takes columns 1-9, and the body steps in to
    column 7 on a second row, so the two blocks overlap in the middle columns
@@ -136,7 +184,7 @@
 	/* the whole pane rather than one viewport: the pane drifts up as you
 	   scroll, so a canvas one viewport tall would strand a dotless strip along
 	   the bottom edge at just the point the drift has run out */
-	block-size: calc(100svh + var(--canvas_drift));
+	block-size: calc(100lvh + var(--canvas_drift));
 	background-color: var(--canvas_bg);
 	color: var(--canvas_dot);
 	opacity: 0;
@@ -220,12 +268,66 @@
 			rgb(0 0 0) 100%);
 }
 
+/* ─── the scroll cue ──────────────────────────────────────────────────────
+   A chip at the foot of the first screen, in the same margin the header row
+   keeps at the head: --gutter * 2 up from the pane's bottom edge, which is
+   where that edge is at rest once the pane's own drift allowance is taken off
+   it. So the two read as a pair holding the screen between them.
+
+   It arrives on the site's own fade-up, triggered off .intro rather than off
+   itself - its own trigger would never fire, because reveal.js pulls the
+   bottom 150px of the viewport out of the observer's root and the cue is
+   standing in it. And it leaves the same way it came: one class, the same two
+   properties, and the transition it already carries from the fade-up rule.
+   The rise is --reveal-distance either side of nothing, so the exit is the
+   entrance mirrored rather than a second idea.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* the attribute is in the selector to carry the token: [data-reveal] declares
+   --reveal-distance at one class' worth of specificity and reveal.css loads
+   after this file, so a bare .canvas-cue sets it and loses */
+.canvas-cue[data-reveal] {
+	/* the reveal default is a quarter of its own height, which on a box this
+	   short is a twitch rather than a move */
+	--reveal-distance: 100%;
+}
+
+.canvas-cue {
+	position: absolute;
+	inset-block-end: calc(var(--canvas_drift) + var(--gutter) * 2);
+	inset-inline: 0;
+	margin-inline: auto;
+	inline-size: fit-content;
+}
+
+/* Past the sentinel the page has been taken up and the cue has nothing left
+   to say, so it goes - up and out, the way it came in. pointer-events because
+   an invisible chip still takes a hover, and this one is lying across the
+   bottom of the screen. */
+html.is-scrolled .canvas-cue {
+	opacity: 0;
+	translate: 0 calc(var(--reveal-distance) * -1);
+	pointer-events: none;
+}
+
+
 /* ─── statement ───────────────────────────────────────────────────────────── */
 
 .statement {
+	/* How far the closing paper band is allowed to hang past the foot of this
+	   section, and so how far the clip has to be let out to let it. One value
+	   because the two have to agree: the clip is taken on the border box, so
+	   an overhang declared on its own is simply cut off again at the same
+	   edge it was trying to clear. See ::after for what it is clearing. */
+	--statement_seam: 1px;
+
 	position: relative;
 	z-index: 2;
-	clip-path: inset(0);
+	/* The clip is doing two jobs, which is why it cannot just go: clip-path
+	   makes this element the containing block for the fixed heading inside it
+	   as well as the thing that cuts the heading off at the section's edges.
+	   It is let out at the foot only, by the seam allowance above. */
+	clip-path: inset(0 0 calc(var(--statement_seam) * -1) 0);
 	view-timeline: --statement_scroll block;
 }
 
@@ -245,23 +347,44 @@
 }
 
 .statement::before {
-	--statement_fade-color: var(--color_ink);
+	--statement_fade-color: var(--color_ground);
 	--statement_range: entry 50% exit 100%;
 	margin-bottom: -2px;
 }
 
+/* The band that lands the page back on paper. It has to finish solid PAST
+   the section rather than on its last line.
+
+   .statement's bottom edge falls on a fraction of a pixel - its height is a
+   stack of svh and lvh values and nothing in the intro rounds - so the device
+   pixel row it ends on is shared with the cyan the intro is painted in. The
+   band is clipped and composited to that same fractional edge, so that row
+   comes out part paper and part cyan: a bright hairline the full width of the
+   page, exactly where the page is meant to have turned white. It is not a gap
+   in the layout - the services section starts on the same coordinate, to the
+   thousandth - which is why nothing about the heights will shift it.
+
+   Hanging the band over by --statement_seam puts its own edge below the
+   intro's, where what is behind it is main's paper and a half-covered row
+   cannot be told from a covered one. The overhang only survives because the
+   clip above is let out by the same amount; on its own it is clipped away,
+   which is why a bare negative offset here looks like it does nothing. */
 .statement::after {
 	--statement_fade-color: var(--color_paper);
 	--statement_range: entry 0% exit 50%;
 	position: absolute;
-	inset-block-end: 0;
-    bottom: -1px;
+	inset-block-end: calc(var(--statement_seam) * -1);
 }
 
+/* The sheet is the page's own ground rather than a colour of its own: the
+   statement is the moment the site shows you what it is made of, so it is
+   lifted straight off the field the whole page is laid on, and the cta at the
+   foot answers it with the same colour. The band above fades the intro's cyan
+   into it and the band below takes it out to paper. */
 .statement-wrapper {
 	position: relative;
 	min-block-size: 150svh;
-	background-color: var(--color_ink);
+	background-color: var(--color_ground);
 }
 
 .statement-sentinel {
@@ -297,7 +420,11 @@
 	font-weight: normal;
 	/* h1 carries a 42ch cap of its own; the wrapper owns the measure */
 	max-inline-size: none;
-	color: var(--color_paper);
+	/* ink, not paper: against the ground this sits on, paper is 4.3:1 and ink
+	   is 4.0:1, and neither clears 4.5 - but this is the largest type on the
+	   site by a long way, so the 3:1 bar for large text is the one that
+	   applies and ink is the better half of the pair against the colour. */
+	color: var(--color_ink);
 }
 
 @supports (animation-timeline: view()) {
@@ -411,21 +538,27 @@
 	align-self: end;
 }
 
-/* the chip wears its mark's colour as the fill, and the square inside it
-   turns over to the shade - the same inversion the nav plays on hover */
+/* the chip wears its mark's colour as the plate, and the square inside it
+   turns over to the shade - the same inversion the nav plays on hover, and
+   with the same label colour on the same plate */
 .service-item .nav-wrapper {
 	--nav_bg: var(--mark_color);
-	--nav_fg: var(--color_ink);
+	--nav_fg: var(--color_mark-text);
 	--mark_bg: var(--mark_shade);
 	--mark_fg: var(--mark_color);
 
 	justify-self: start;
 }
 
-/* so hover turns it back the other way */
+/* So hover turns it back the other way: the square takes its colour again and
+   the chip goes to the contrast plate. It used to go to a paper plate, which
+   on a white section is no plate at all - the chip lost its fill on hover
+   where every other chip on the page gains one. Through the token it now
+   hovers in the same direction as the rest of them, and would still do the
+   right thing if this register were ever laid on a dark ground. */
 .service-item a.nav-wrapper:hover {
-	--nav_bg: var(--color_paper);
-	--nav_fg: var(--color_ink);
+	--nav_bg: var(--chip_contrast-bg);
+	--nav_fg: var(--chip_contrast-fg);
 	--mark_bg: var(--mark_color);
 	--mark_fg: var(--mark_shade);
 }
@@ -550,21 +683,45 @@
 	object-fit: cover;
 	background-color: var(--color_placeholder);
 }
+/* The double is the one cell that is sized by its contents rather than by a
+   ratio, and the one that then has to fill the row anyway.
+
+   Those are two different jobs and it was doing them with one declaration.
+   aspect-ratio fixed the box at 3/2 and height:100% resolved against a row
+   that the same box was supposed to be deciding, so at a single column the
+   two portraits and the caption came out taller than the box and overflowed
+   it - the row was measured at 3/2, and the item below came up into them.
+
+   align-self: stretch is the half that was actually wanted. The row takes the
+   taller of this cell's own content and whatever is beside it, and then this
+   cell fills that row - so at two columns it stands exactly as tall as its
+   neighbour, which is what space-between has to have before it can push the
+   images to the head and the caption to the foot. At one column the row is
+   this cell alone, so stretch is its own height, space-between has no slack
+   to give away, and nothing can overflow because nothing was ever fixed.
+   align-self is set rather than inherited because .case-grid_item ends its
+   items instead: that is for the rows where two different ratios meet and
+   have to agree on a baseline, which is not this. */
 .case-grid_item.double {
-	height: 100%;
-	width: 100%;
-	display: flex;
-	flex-direction: column;
-    justify-content: space-between;
+	aspect-ratio: auto;
+	align-self: stretch;
+	justify-content: space-between;
 }
 
-.case-grid_item.double > .img-wrapper {
+.case-grid_item.double>.img-wrapper {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: var(--layout_space);
 }
-.case-grid_item.double > .img-wrapper > img {
+
+/* block-size goes back to auto because .case-grid_item img sets it to 100%
+   for the single images, where the ratio on the cell gives that percentage
+   something to resolve against. There is no such height here, and these two
+   are meant to be sized by their column and their own ratio: that is what
+   makes the cell's height a real measurement the row can be built on. */
+.case-grid_item.double>.img-wrapper>img {
 	aspect-ratio: 4 / 5;
+	block-size: auto;
 }
 
 @media (width >= 45em) {

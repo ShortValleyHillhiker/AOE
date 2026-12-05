@@ -94,4 +94,24 @@ document.addEventListener("keydown", (event) => {
 // the nav returns to the header row on desktop, so drop the panel state with it
 MOBILE.addEventListener("change", close);
 
+
+// ─── the scroll cue ───────────────────────────────────────────────────────
+// The cue has done its job the moment the page moves, and that comes down to a
+// class on <html> - the motion is CSS, and all that is wanted from here is
+// when. .intro-sentinel is a line 25px down the page, so the whole test is
+// whether it can still be seen.
+//
+// Watched rather than listened for, the way every other position on this site
+// is: a scroll handler would be running on the thread already carrying the
+// canvas, and the question is not really about the scroll position anyway - it
+// is "is this on screen", which is the one question an observer answers for
+// free.
+const sentinel = document.querySelector(".intro-sentinel");
+
+if (sentinel) {
+	new IntersectionObserver(([entry]) =>
+		root.classList.toggle("is-scrolled", !entry.isIntersecting),
+	).observe(sentinel);
+}
+
 sync();

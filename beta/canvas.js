@@ -8,7 +8,7 @@
  *
  * Nothing here hardcodes a colour. --canvas_bg is read off the canvas
  * element's own computed background, --canvas_dot sets the black glyph ink,
- * and --canvas_c / --canvas_m / --canvas_y optionally override the CMY fills
+ * and the CMY fills are read straight off the palette's --process_* tokens
  * (see tokens.css). Change a token and the field follows on the next load.
  *
  * CSP-safe: no inline script, no innerHTML, styles only via the CSSOM.
@@ -79,9 +79,9 @@ function canvasColors(canvas) {
     bg: toHex(getComputedStyle(canvas).backgroundColor, '#161513'),
     shape: tokenColor('--canvas_dot', '#000000'),
     cmy: [
-      tokenColor('--canvas_c', '#00aeef'),
-      tokenColor('--canvas_m', '#ec008c'),
-      tokenColor('--canvas_y', '#fff200'),
+      tokenColor('--process_cyan', '#00aeef'),
+      tokenColor('--process_magenta', '#ec008c'),
+      tokenColor('--process_yellow', '#fff200'),
     ],
   };
 }

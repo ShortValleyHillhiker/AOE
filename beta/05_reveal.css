@@ -12,7 +12,7 @@
 
 [data-reveal] {
 	--reveal-distance: 25%;
-	--reveal-duration: 0.6s;
+	--reveal-duration: 0.4s;
 	--reveal-delay: 0ms;
 	--reveal-stagger: 100ms;
 	--reveal-ease: cubic-bezier(0.87, 0, 0.04, 1);
@@ -22,7 +22,6 @@
 	opacity: 0;
 	translate: 0 var(--reveal-distance);
 	transition:
-		opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay),
 		translate var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
 }
 
@@ -59,7 +58,7 @@
 [data-reveal="rise"],
 [data-reveal="rise-stagger"],
 [data-reveal="rise-words"] {
-	--reveal-duration: 300ms;
+	--reveal-duration: 400ms;
 	--reveal-ease: cubic-bezier(0.87, 0, 0.04, 1);
 }
 
@@ -97,14 +96,14 @@
 @keyframes rise {
 	0% {
 		opacity: 0;
-		translate: 1em 30%;
+		translate: 1em .5em;
 	}
 
-	1% {
+	0.1% {
 		opacity: 1;
 	}
 
-	40% {
+	35%,65% {
 		translate: 1em 0;
 	}
 

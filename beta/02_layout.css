@@ -28,7 +28,10 @@ html {
 	/* the type that used to be declared here is in typography.css now; this
 	   file decides where things go, not how they are set. text-size-adjust
 	   was a second copy of the one in reset.css. */
-	background-color: var(--intro_bg);
+
+	/* the ground the page is laid on: main covers all of it, so this is what
+	   the sticky cta is seen against and what an overscroll uncovers */
+	background-color: var(--color_ground);
 }
 
 
@@ -110,7 +113,7 @@ main>section:last-of-type {
 	position: sticky;
 	inset-block-end: 0;
 	z-index: 0;
-	min-block-size: 50svh;
+	min-block-size: 350px;
 	padding-block: clamp(3rem, 8vh, 6rem);
 	align-content: center;
 	/* the rise reveal starts 1em to the right; unclipped it widens the page
@@ -122,6 +125,18 @@ main>section:last-of-type {
 .cta-sentinel {
 	position: absolute;
 	inset-block-end: 0;
+	block-size: 1px;
+}
+
+/* and what the scroll cue watches: a line 25px down the page. The cue holds
+   while this is on screen, which is the whole of the test - no scroll position
+   to read and nothing to keep in step. It is given a width, unlike the two
+   sentinels that are only ever reveal triggers, because an observer is asked
+   whether it is on screen rather than whether it has been passed. */
+.intro-sentinel {
+	position: absolute;
+	inset-block-start: 25px;
+	inset-inline: 0;
 	block-size: 1px;
 }
 
