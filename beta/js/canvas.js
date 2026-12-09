@@ -123,16 +123,25 @@ export function initDotGrid(canvas) {
      omitted) and falls back to the procedural field if loading fails. */
   const variant = canvas.dataset.variant || 'drift';
   const fallback = () => post({ type: 'field', variant });
+  /* data-image="none" asks for the procedural field outright. A photo's
+     luminance map is a picture, and on a panel a few hundred pixels across
+     there is no room for one to read as anything but noise - the intro is
+     a viewport tall and can carry it, a puff cannot. */
+  const wantsImage = canvas.dataset.image !== 'none';
   const imageSrc =
     canvas.dataset.image ||
     `https://picsum.photos/1200/800?random=${Date.now()}`;
 
-  const img = new Image();
-  img.crossOrigin = 'anonymous'; // the worker reads pixels back
-  img.onload = () =>
-    createImageBitmap(img).then((bitmap) => post({ type: 'image', bitmap }, [bitmap]), fallback);
-  img.onerror = fallback;
-  img.src = imageSrc;
+  if (!wantsImage) {
+    fallback();
+  } else {
+    const img = new Image();
+    img.crossOrigin = 'anonymous'; // the worker reads pixels back
+    img.onload = () =>
+      createImageBitmap(img).then((bitmap) => post({ type: 'image', bitmap }, [bitmap]), fallback);
+    img.onerror = fallback;
+    img.src = imageSrc;
+  }
 
   /* Heartbeat. Runs on frame time, so it stops whenever frames stop. */
   const autoRipple = !reduceMotion;
@@ -266,4 +275,8 @@ export function initDotGrid(canvas) {
   return worker;
 }
 
-initDotGrid(document.querySelector('.intro canvas.field'));
+/* Every field on the page, not the intro's alone: the puff carries one too
+   and the function was already written per canvas. Each gets its own worker,
+   which is the honest cost - a worker owns the OffscreenCanvas it was handed
+   and cannot be given a second. No page has more than one besides. */
+document.querySelectorAll('canvas.field').forEach((c) => initDotGrid(c));
