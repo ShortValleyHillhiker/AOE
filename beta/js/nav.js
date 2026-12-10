@@ -34,7 +34,10 @@ const reveal = (panel, open) => {
 			)
 		: [];
 	if (open) {
-		els.forEach((el) => el.classList.add("is-visible"));
+		els.forEach((el) => {
+			window.revealHue?.(el);
+			el.classList.add("is-visible");
+		});
 		return;
 	}
 	// reset after the panel has faded so they replay next time

@@ -109,6 +109,17 @@ const queue = [];
 let timer = 0;
 let lastReveal = -Infinity;
 
+// a random process colour per reveal, never the same twice running;
+// nav.js calls it too
+const HUES = ["--process_cyan", "--process_magenta", "--process_yellow"];
+let lastHue = -1;
+window.revealHue = (el) => {
+	let i = Math.floor(Math.random() * (lastHue < 0 ? 3 : 2));
+	if (lastHue >= 0 && i >= lastHue) i++;
+	lastHue = i;
+	el.style.setProperty("--reveal-hue", `var(${HUES[i]})`);
+};
+
 const flush = () => {
 	timer = 0;
 	while (queue.length) {
@@ -123,6 +134,7 @@ const flush = () => {
 			return;
 		}
 		queue.shift();
+		window.revealHue(el);
 		el.classList.add("is-visible");
 		lastReveal = performance.now();
 	}
