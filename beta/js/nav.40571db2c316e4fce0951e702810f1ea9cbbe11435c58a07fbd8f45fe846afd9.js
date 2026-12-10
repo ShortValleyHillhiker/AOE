@@ -1,10 +1,11 @@
 const root = document.documentElement;
 
-// nav.js - the menu and contact panels, and the scroll cue.
-// State classes live on <html>.
+// nav.js - the overlay panels (menu, contact, a case's story) and the
+// scroll cue. State classes live on <html>.
 const PANELS = {
 	nav: { cls: "is-nav-open", el: document.querySelector("#site-nav") },
 	contact: { cls: "is-contact-open", el: document.querySelector("#site-contact") },
+	story: { cls: "is-story-open", el: document.querySelector("#case-story") },
 };
 const MOBILE = matchMedia("(width <= 48em)");
 
@@ -64,6 +65,12 @@ const setPanel = (name, open) => {
 		root.classList.toggle(panel.cls, open && key === name);
 		reveal(panel, shown.includes(key));
 	});
+	// the story panel scrolls on its own: start at the top, and take focus,
+	// since it sits in the header, before the toggle in the page
+	if (open && name === "story") {
+		PANELS.story.el.scrollTop = 0;
+		PANELS.story.el.focus({ preventScroll: true });
+	}
 	sync();
 };
 
@@ -86,7 +93,7 @@ document.addEventListener("keydown", (event) => {
 	if (event.key !== "Escape") return;
 	const wasOpen = anyOpen();
 	close();
-	if (wasOpen) lastToggle?.focus();
+	if (wasOpen) lastToggle?.focus({ preventScroll: true });
 });
 
 MOBILE.addEventListener("change", close);
