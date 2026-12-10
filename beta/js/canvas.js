@@ -114,13 +114,15 @@ export function initDotGrid(canvas) {
   const post = (msg, transfer) => worker.postMessage(msg, transfer || []);
   const offscreen = canvas.transferControlToOffscreen();
   post({
-    type: 'init', canvas: offscreen, width: w, height: h, dpr: ratio, reveal: true,
+    type: 'init', canvas: offscreen, width: w, height: h, dpr: ratio,
     colors: canvasColors(canvas),
     ...layoutFor(w, h),
   }, [offscreen]);
 
-  /* Source. data-image samples a bitmap (or falls back to Lorem Picsum when
-     omitted) and falls back to the procedural field if loading fails. */
+  /* Source. data-image samples a bitmap and falls back to the procedural
+     field if loading fails. The intro's comes from fieldImage in hugo.toml
+     and head.html preloads it. The random picsum below is only for a
+     canvas that names nothing - it is never cached, so it is the slow path. */
   const variant = canvas.dataset.variant || 'drift';
   const fallback = () => post({ type: 'field', variant });
   /* data-image="none" asks for the procedural field outright. A photo's
@@ -172,7 +174,11 @@ export function initDotGrid(canvas) {
     canvas.dataset.ready = '';   // the CSS fades the canvas in on this
     if (ready) return;
     ready = true;
-    // The opening is the first heartbeat: the loud beat lights the grid.
+    /* The opening is the first heartbeat: the loud beat lights the grid.
+       It plays on every load, the cover or not. The field always arrives
+       a moment after the page - it waits on its picture and a worker - and
+       lit all at once that moment reads as a flash; the ring makes the
+       arrival the point rather than a lag. */
     post({ type: 'reveal', x: w / 2, y: h / 2 });
     if (autoRipple) {
       queue.push({ at: clock + BEAT_GAP, x: w / 2, y: h / 2, scale: BEAT_SOFT });

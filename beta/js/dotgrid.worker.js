@@ -119,10 +119,12 @@ self.onmessage = function (e) {
   if (d.type === 'image') {
     sourceMode = 'image'; currentImg = d.bitmap;
     cachePixels(); armReveal(); invalidateBase();
+    render(0); // the first frame now, not on the first 12fps tick
   }
   if (d.type === 'field') {
     sourceMode = 'field'; currentImg = null; fieldVariant = d.variant || 'drift';
     buildField(); armReveal(); invalidateBase();
+    render(0);
   }
 };
 

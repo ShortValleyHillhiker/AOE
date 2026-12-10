@@ -26,7 +26,8 @@ const ms = (name, fallback) => {
 	return raw.endsWith("ms") ? value : value * 1000;
 };
 
-// a panel's contents run on the site's own reveal classes, released on open
+// a panel's contents are reveal blocks like any other, released on open
+// rather than on scroll - reveal.js has already built their timelines
 const reveal = (panel, open) => {
 	// the attribute may sit on the panel itself or on something inside it
 	const els = panel.el
