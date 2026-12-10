@@ -106,6 +106,14 @@ self.onmessage = function (e) {
     dirty = true;
     render(0);
   }
+  if (d.type === 'colors') {
+    applyColors(d.colors);
+    baseCanvas = null;
+    baseValid = false;
+    buildingBase = false;
+    dirty = true;
+    render(0);
+  }
   if (d.type === 'ripple') { addRipple(d.x, d.y, d.scale); dirty = true; }
   if (d.type === 'purge')  { rippleCount = 0; dirty = true; }
   if (d.type === 'image') {

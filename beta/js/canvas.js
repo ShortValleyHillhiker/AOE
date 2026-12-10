@@ -183,6 +183,11 @@ export function initDotGrid(canvas) {
     }, RESIZE_DEBOUNCE);
   }).observe(canvas);
 
+  /* the light scheme has its own CMY values: repaint on a scheme change */
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    post({ type: 'colors', colors: canvasColors(canvas) });
+  });
+
   /* input: press and drag only */
   let dragging = false, lastX = 0, lastY = 0, lastTs = -Infinity;
   const taps = new Map();
