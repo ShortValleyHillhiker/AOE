@@ -1,5 +1,10 @@
 const root = document.documentElement;
 
+// The story is in the page after its toggle, for source order and no-JS.
+// Up in the header's overlay it stacks over the page and shares the close.
+const storyEl = document.querySelector("#case-story");
+if (storyEl) document.querySelector("header .overlay")?.append(storyEl);
+
 // nav.js - the overlay panels (menu, contact, a case's story) and the
 // scroll cue. State classes live on <html>.
 const PANELS = {
@@ -8,6 +13,9 @@ const PANELS = {
 	story: { cls: "is-story-open", el: document.querySelector("#case-story") },
 };
 const MOBILE = matchMedia("(width <= 48em)");
+// what a panel covers: inert while one is up, so focus and screen readers
+// stay in the header with the panel and its close control
+const BEHIND = document.querySelectorAll(".sheet, .cta");
 
 const anyOpen = () => Object.values(PANELS).some((panel) => root.classList.contains(panel.cls));
 
@@ -16,6 +24,7 @@ const TOGGLES = [...document.querySelectorAll("[data-panel-toggle]")].map((btn) 
 	name: btn.dataset.panelToggle,
 	shut: btn.getAttribute("aria-label"),
 	open: btn.dataset.labelOpen,
+	controls: btn.getAttribute("aria-controls"),
 }));
 
 let lastToggle = null;
@@ -49,13 +58,20 @@ const reveal = (panel, open) => {
 };
 
 const sync = () => {
-	const overlayUp = anyOpen();
-	TOGGLES.forEach(({ btn, name, shut, open }) => {
+	const up = Object.values(PANELS).find((panel) => root.classList.contains(panel.cls));
+	TOGGLES.forEach(({ btn, name, shut, open, controls }) => {
 		const on = root.classList.contains(PANELS[name].cls);
-		btn.setAttribute("aria-expanded", String(on));
-		// the toggle with an open label is the overlay's close control
-		if (open) btn.setAttribute("aria-label", overlayUp ? open : shut);
+		if (!open) {
+			btn.setAttribute("aria-expanded", String(on));
+			return;
+		}
+		// the toggle with an open label is the overlay's close control: while
+		// any panel is up it names and points at that panel
+		btn.setAttribute("aria-label", up ? open : shut);
+		btn.setAttribute("aria-expanded", String(!!up));
+		btn.setAttribute("aria-controls", up?.el?.id || controls);
 	});
+	BEHIND.forEach((el) => (el.inert = !!up));
 };
 
 const setPanel = (name, open) => {
@@ -65,13 +81,13 @@ const setPanel = (name, open) => {
 		root.classList.toggle(panel.cls, open && key === name);
 		reveal(panel, shown.includes(key));
 	});
-	// the story panel scrolls on its own: start at the top, and take focus,
-	// since it sits in the header, before the toggle in the page
-	if (open && name === "story") {
-		PANELS.story.el.scrollTop = 0;
-		PANELS.story.el.focus({ preventScroll: true });
-	}
 	sync();
+	// contact and story take focus: what opened them is now inert or hidden.
+	// The menu keeps it on its toggle, which stays as the close control.
+	if (open && name !== "nav") {
+		PANELS[name].el.scrollTop = 0;
+		PANELS[name].el.focus({ preventScroll: true });
+	}
 };
 
 const close = () => setPanel(null, false);

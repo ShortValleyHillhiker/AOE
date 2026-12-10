@@ -214,7 +214,7 @@ if (document.documentElement.classList.contains("js")) {
 	// (document order puts the outer one first). data-reveal-trigger names
 	// another element, which waits for the middle of the screen.
 	const triggerOf = new Map();
-	document.querySelectorAll("[data-reveal]:not(header *)").forEach((el) => {
+	document.querySelectorAll("[data-reveal]:not(header *, [data-panel], [data-panel] *)").forEach((el) => {
 		const outer = el.parentElement.closest("[data-reveal]");
 		const selector = el.dataset.revealTrigger;
 		let trigger = el;
