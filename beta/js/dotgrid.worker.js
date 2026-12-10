@@ -1,13 +1,6 @@
-/**
- * dotgrid.worker.js — CMY square grid + black glyph renderer, off the main thread.
- *
- * Every cell of the grid is filled edge-to-edge with one of three CMY inks
- * (Cyan, Magenta, or Yellow) selected via 4x4 ordered Bayer dithering.
- * Luminance controls the resting radius and shape (triangle, hexagon/circle,
- * or square) of a centered black glyph. Travelling sinc ripples inflate shapes
- * on crests, pinch them down to a visible floor on troughs, and temporarily
- * shift tile CMY channels and glyph shapes along the wave front.
- */
+/* dotgrid.worker.js - draws the dot grid off the main thread.
+   Each cell is a CMY tile (4x4 Bayer dither) with a key glyph sized and
+   shaped by luminance; sinc ripples swell, pinch and recolour along the wave. */
 
 'use strict';
 
@@ -15,7 +8,7 @@ let cell = 16, half = 8,
     minDotR = 0, maxDotR = 0, dipMinR = 0, crestMaxR = 0,
     ringWidth = 0, ringSpeed = 0, lutScale = 0, offsetX = 0, offsetY = 0;
 
-/* Fallback background, black glyph ink, and [Cyan, Magenta, Yellow] square fills */
+/* fallbacks; canvas.js sends the real colours */
 let colBg = '#161513',
     colShape = '#000000',
     colCmy = ['#00aeef', '#ec008c', '#fff200'];
@@ -49,10 +42,9 @@ function rand() {
   return (_rng >>> 0) * 2.3283064365386963e-10;
 }
 
-const GLYPH = 3; // cx, cy, radius (all shapes are black)
+const GLYPH = 3;
 
-/* Dynamic buffers — resized on demand to exact cols * rows so ultrawide/4K
-   viewports never overflow fixed array bounds or waste memory. */
+/* sized to cols * rows on demand */
 let bufCap = 0;
 let triBuf = new Float32Array(0),
     cirBuf = new Float32Array(0),
@@ -112,14 +104,14 @@ self.onmessage = function (e) {
     baseValid = false;
     buildingBase = false;
     dirty = true;
-    render(0); // Paint immediately so the resized bitmap is never blank
+    render(0);
   }
   if (d.type === 'ripple') { addRipple(d.x, d.y, d.scale); dirty = true; }
   if (d.type === 'purge')  { rippleCount = 0; dirty = true; }
   if (d.type === 'image') {
     sourceMode = 'image'; currentImg = d.bitmap;
     cachePixels(); armReveal(); invalidateBase();
-    render(0); // the first frame now, not on the first 12fps tick
+    render(0); // first frame now, not on the first tick
   }
   if (d.type === 'field') {
     sourceMode = 'field'; currentImg = null; fieldVariant = d.variant || 'drift';
@@ -167,10 +159,8 @@ function applyResize(d) {
   cell = d.cell; half = cell * 0.5; cols = d.cols; rows = d.rows;
   ensureBuffers(cols * rows);
 
-  // Shape size bounds:
-  // - Resting shapes sit between minDotR and maxDotR with generous square margin
-  // - Wave troughs ("dips") pinch shapes below minDotR down to dipMinR (still visible)
-  // - Wave crests expand shapes up to crestMaxR
+  // resting size between minDotR and maxDotR; troughs pinch to dipMinR,
+  // crests swell to crestMaxR
   dipMinR   = cell * 0.065;
   minDotR   = cell * 0.15;
   maxDotR   = cell * 0.28;
@@ -213,11 +203,7 @@ function buildCellCache() {
 
 function bandShape(lum) { return lum < 120 ? 0 : lum < 170 ? 1 : 2; }
 
-/**
- * Assign one of the 3 pure CMY fills (0=Cyan, 1=Magenta, 2=Yellow) using
- * normalized subtractive channels + 4x4 ordered Bayer dithering so
- * neighboring tiles alternate dynamically across all 3 inks.
- */
+/* pick C, M or Y per tile, Bayer-dithered */
 function rgbToCmyDithered(r, g, b, col, row) {
   const dither = (BAYER4[((row & 3) << 2) | (col & 3)] - 0.5) * 0.55;
 
@@ -322,12 +308,7 @@ function resetBatches() {
   tileCounts[0] = tileCounts[1] = tileCounts[2] = 0;
 }
 
-/**
- * Compute shape radius from resting luminance + wave boost:
- * - At rest (boost === 0): maps [0..255] -> [minDotR..maxDotR]
- * - On crests (boost > 0): expands above resting size up to crestMaxR
- * - On dips   (boost < 0): compresses below minDotR down to dipMinR (still visible)
- */
+/* radius from resting luminance plus wave boost */
 function computeDotRadius(baseLum, boost, lit) {
   const restR = minDotR + (maxDotR - minDotR) * (baseLum * (1 / 255));
   let r;
@@ -343,19 +324,12 @@ function computeDotRadius(baseLum, boost, lit) {
   return r * lit;
 }
 
-/**
- * Shift the tile's CMY channel along active wave crests and dips so the
- * ripple reads with vivid chromatic contrast as it travels across the grid.
- */
 function waveCmy(baseCmy, boost) {
   if (boost > 32) return (baseCmy + 1) % 3;
   if (boost < -28) return (baseCmy + 2) % 3;
   return baseCmy;
 }
 
-/**
- * Mutate glyph shape deterministically along strong wave crests/dips.
- */
 function waveShape(idx, baseShape, boost) {
   const mag = boost < 0 ? -boost : boost;
   if (mag > 45) {

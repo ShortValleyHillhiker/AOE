@@ -1,37 +1,15 @@
 /* reveal.js - when things arrive, and in what order.
-
-   Three kinds of reveal, named by data-reveal:
-
-     block    a piece of text with a heading, a lede, copy, a way on. The
-              block is the one thing observed, and everything visible inside
-              it is put on one timeline: nothing in a block is left standing
-              while the rest of it arrives.
-     fade-up  one thing on its own - a picture, a card, the scroll cue.
-     rise     one action on its own - a button with nothing around it.
-
-   Inside a block each direct child is a part, and its role decides how it
-   arrives (data-reveal-part sets it; otherwise it is read off the element):
-
-     words    a heading, split into words that rise one after the next
-     text     anything else, fading up as one piece
-     action   a button or a link standing alone, rising like a word
-     group    not a part itself: its own children are parts, in order
-     none     left out of the timeline and shown as it is
-
-   A block with no child elements is its own single part, so a lone heading
-   can be a block. data-reveal-part on the block itself sets the role its
-   children default to.
-
-   The timeline: parts start one --reveal-step apart; a heading's words are
-   --reveal-word apart, squeezed so the whole heading never takes longer than
-   --reveal-word-span to start, and the next part starts one step after the
-   last word does. Each piece gets its start as --reveal-at; reveal.css adds
-   the block's --reveal-delay to it. */
+   data-reveal: block (text on one timeline), fade-up (a single picture,
+   card or chip), rise (a single action).
+   Block parts are direct children; data-reveal-part sets the role, else it
+   comes from the tag: words (headings, split and risen word by word), text
+   (fades up), action (a lone link or button, rises), group (its children
+   are the parts), none (left alone). On the block it sets the children's
+   default. Parts start --reveal-step apart; words --reveal-word apart,
+   squeezed to fit --reveal-word-span. Each piece gets --reveal-at. */
 
 const QUEUE_GAP = 120; // between blocks released together
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-// ─── timing tokens ──────────────────────────────────────────────────────────
 
 const DEFAULTS = { step: 100, word: 50, span: 600 };
 
@@ -41,8 +19,6 @@ const readMs = (style, name, fallback) => {
 	if (!Number.isFinite(value)) return fallback;
 	return raw.endsWith("ms") ? value : raw.endsWith("s") ? value * 1000 : value;
 };
-
-// ─── building a block's timeline ────────────────────────────────────────────
 
 const SPACE = /[ \t\n\r\f]+/;
 const HIDDEN =
@@ -124,7 +100,7 @@ const buildBlock = (block) => {
 	block.setAttribute("data-reveal-ready", "");
 };
 
-// ─── release: a queue so blocks arriving together still take turns ─────────
+// release queue: blocks arriving together still take turns
 
 const triggers = new Map(); // trigger element -> reveals it releases
 const centered = new Set(); // triggers that wait for the middle of the screen
@@ -199,7 +175,7 @@ window.addEventListener(
 	{ passive: true }
 );
 
-// at the foot of the page nothing more will cross the line: release the rest
+// at the foot of the page, release the rest
 const pageEnd = document.createElement("div");
 pageEnd.setAttribute("aria-hidden", "true");
 document.body.append(pageEnd);
@@ -217,26 +193,42 @@ const skipPassed = () => {
 	});
 };
 
-// ─── wiring ─────────────────────────────────────────────────────────────────
+// only under .js (see reveal.css); has-reveal tells the head script it worked
+if (document.documentElement.classList.contains("js")) {
+	// header blocks are built too, but nav.js releases them when a panel opens
+	document.querySelectorAll('[data-reveal="block"]').forEach(buildBlock);
 
-// header blocks are built too, but nav.js releases them when a panel opens
-document.querySelectorAll('[data-reveal="block"]').forEach(buildBlock);
-
-document.querySelectorAll("[data-reveal]:not(header *)").forEach((el) => {
-	const selector = el.dataset.revealTrigger;
-	const trigger = (selector && (el.closest(selector) || document.querySelector(selector))) || el;
-	if (!triggers.has(trigger)) {
-		triggers.set(trigger, []);
-		if (trigger === el) {
-			observer.observe(trigger);
-		} else {
-			centered.add(trigger);
-			centerObserver.observe(trigger);
+	// A reveal inside another is released with it, one queue step behind
+	// (document order puts the outer one first). data-reveal-trigger names
+	// another element, which waits for the middle of the screen.
+	const triggerOf = new Map();
+	document.querySelectorAll("[data-reveal]:not(header *)").forEach((el) => {
+		const outer = el.parentElement.closest("[data-reveal]");
+		const selector = el.dataset.revealTrigger;
+		let trigger = el;
+		let center = false;
+		if (outer && triggerOf.has(outer)) {
+			trigger = triggerOf.get(outer);
+		} else if (selector) {
+			trigger = el.closest(selector) || document.querySelector(selector) || el;
+			center = trigger !== el;
 		}
-	}
-	triggers.get(trigger).push(el);
-});
+		triggerOf.set(el, trigger);
+		if (!triggers.has(trigger)) {
+			triggers.set(trigger, []);
+			if (center) {
+				centered.add(trigger);
+				centerObserver.observe(trigger);
+			} else {
+				observer.observe(trigger);
+			}
+		}
+		triggers.get(trigger).push(el);
+	});
 
-skipPassed();
-window.addEventListener("load", skipPassed, { once: true });
-window.addEventListener("scroll", skipPassed, { once: true });
+	skipPassed();
+	window.addEventListener("load", skipPassed, { once: true });
+	window.addEventListener("scroll", skipPassed, { once: true });
+
+	document.documentElement.classList.add("has-reveal");
+}

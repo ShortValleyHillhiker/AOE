@@ -1,56 +1,26 @@
-/**
- * canvas.js — the main-thread half of the dot grid. The worker draws.
- *
- * Ported from handmade/js/main.js with everything that was not the canvas
- * left behind: no header release, no panels, no word splitting, no viewport
- * px tokens (the intro is sticky and in the flow here, so lvh is stable and
- * nothing needs measuring), no Lenis.
- *
- * Nothing here hardcodes a colour. The field's background is read off the
- * canvas element's own computed background, the glyph ink off --process_key,
- * and the CMY fills straight off the palette's --process_* tokens (see
- * tokens.css). Change a token and the field follows on the next load.
- *
- * These are the palette's own names, not a --canvas_* set of its own: the
- * canvas tokens held nothing but copies of these, so the only thing a second
- * set bought was two places to change one colour.
- *
- * All four are pinned values rather than scheme roles, which is the point:
- * the field is magenta in both schemes, so its dots stay K. Reading
- * --color_ink here would draw white dots on magenta the moment the user is
- * in dark mode, and the worker caches the colour at startup, so it would
- * not even be a flicker - it would be the whole field.
- *
- * CSP-safe: no inline script, no innerHTML, styles only via the CSSOM.
- */
+/* canvas.js - main-thread half of the dot grid; dotgrid.worker.js draws.
+   Colours are read from the --process_* tokens (pinned, not scheme roles:
+   the field is magenta in both schemes). Every canvas.field gets a worker. */
 
 const root = document.documentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* 12fps is deliberate: the low rate posterizes the ripple so glyphs snap
-   between sizes instead of gliding. That is the texture. Leave it. */
+/* 12fps on purpose: glyphs snap between sizes. That is the texture. */
 const FRAME_S = 1 / 12;
 
-/* Real device pixels, capped at 2: a 3x phone gains nothing visible and
-   pays 2.25x the fill cost. */
+/* capped at 2: more costs fill rate for nothing visible */
 const dpr = () => Math.min(devicePixelRatio || 1, 2);
 const RESIZE_DEBOUNCE = 100;
 
-/* Heartbeat, in seconds: a loud beat, a soft one close behind, then a rest. */
 const BEAT_GAP = 0.26, BEAT_REST = 1.9, BEAT_JITTER = 0.7, BEAT_SOFT = 0.42, BEAT_DRIFT = 0.04;
 
 const SPAWN_DIST2 = 14 * 14;
 const CLICK_DELAY = 120;
 
-/* What still counts as a tap rather than the start of a scroll: how far the
-   finger may travel, and how long it may stay down. Both are deliberately
-   loose - a finger is not a mouse, and a ripple that does not appear is a
-   worse failure here than one that appears a frame late. */
+/* tap vs scroll: deliberately loose */
 const TAP_SLOP2 = 12 * 12;
 const TAP_TIME = 500;
 
-/* Cell size scales proportionally with the canvas element itself so tile
-   density remains consistent across viewports. */
 function layoutFor(w, h) {
   const t = Math.max(0, Math.min(1, (w - 480) / (1024 - 480)));
   const base = Math.round(12 + t * 4);
@@ -59,21 +29,16 @@ function layoutFor(w, h) {
   return { cell, cols: Math.ceil(w / cell), rows: Math.ceil(h / cell) };
 }
 
-/* Canvas colours, as #rrggbb. Read from real colour properties (the canvas's
-   own background and a probe's `color`), whose computed value is always
-   plain rgb(). Raw custom-property strings such as "rgb(255 221 0)" are not
-   safe: Safari's worker canvases parse only a subset of CSS colour syntax
-   and silently keep their default instead. */
+/* computed colours as #rrggbb: Safari's worker canvas only parses simple
+   syntax */
 function toHex(css, fallback) {
   const n = css.match(/[\d.]+/g);
   if (!n || n.length < 3) return fallback;
-  // rgb(0-255) normally; color(srgb 0-1) for some computed values.
   const scale = css.startsWith('color(') ? 255 : 1;
   return '#' + n.slice(0, 3)
     .map((v) => Math.round(+v * scale).toString(16).padStart(2, '0')).join('');
 }
 
-// A colour token resolved to its computed rgb() through a throwaway element.
 function tokenColor(name, fallback) {
   if (!getComputedStyle(root).getPropertyValue(name).trim()) return fallback;
   const probe = document.createElement('i');
@@ -97,9 +62,7 @@ function canvasColors(canvas) {
 }
 
 export function initDotGrid(canvas) {
-  // OffscreenCanvas in a worker is the whole technique (Safari 16.4+).
-  // Without it the canvas never reports ready, so the CSS leaves it at
-  // opacity 0 and the flat --process_magenta behind it is what you see.
+  // without OffscreenCanvas it never reports ready and the flat magenta stays
   if (
     !canvas ||
     typeof Worker !== 'function' ||
@@ -119,16 +82,11 @@ export function initDotGrid(canvas) {
     ...layoutFor(w, h),
   }, [offscreen]);
 
-  /* Source. data-image samples a bitmap and falls back to the procedural
-     field if loading fails. The intro's comes from fieldImage in hugo.toml
-     and head.html preloads it. The random picsum below is only for a
-     canvas that names nothing - it is never cached, so it is the slow path. */
+  /* data-image is sampled as a luminance map (the intro's is fieldImage in
+     hugo.toml, preloaded in head.html); "none" or a failed load falls back
+     to the procedural field. The random picsum is uncached: the slow path. */
   const variant = canvas.dataset.variant || 'drift';
   const fallback = () => post({ type: 'field', variant });
-  /* data-image="none" asks for the procedural field outright. A photo's
-     luminance map is a picture, and on a panel a few hundred pixels across
-     there is no room for one to read as anything but noise - the intro is
-     a viewport tall and can carry it, a puff cannot. */
   const wantsImage = canvas.dataset.image !== 'none';
   const imageSrc =
     canvas.dataset.image ||
@@ -138,14 +96,14 @@ export function initDotGrid(canvas) {
     fallback();
   } else {
     const img = new Image();
-    img.crossOrigin = 'anonymous'; // the worker reads pixels back
+    img.crossOrigin = 'anonymous';
     img.onload = () =>
       createImageBitmap(img).then((bitmap) => post({ type: 'image', bitmap }, [bitmap]), fallback);
     img.onerror = fallback;
     img.src = imageSrc;
   }
 
-  /* Heartbeat. Runs on frame time, so it stops whenever frames stop. */
+  /* heartbeat: runs on frame time, so it stops when frames stop */
   const autoRipple = !reduceMotion;
   let ready = false, clock = 0, nextBeat = 0, queue = [];
 
@@ -171,14 +129,12 @@ export function initDotGrid(canvas) {
 
   worker.addEventListener('message', (e) => {
     if (e.data.type !== 'ready') return;
-    canvas.dataset.ready = '';   // the CSS fades the canvas in on this
+    canvas.dataset.ready = '';
     if (ready) return;
     ready = true;
-    /* The opening is the first heartbeat: the loud beat lights the grid.
-       It plays on every load, the cover or not. The field always arrives
-       a moment after the page - it waits on its picture and a worker - and
-       lit all at once that moment reads as a flash; the ring makes the
-       arrival the point rather than a lag. */
+    /* The reveal ring is the first heartbeat. It plays on every load: the
+       field arrives a moment after the page, and lit all at once that reads
+       as a flash. */
     post({ type: 'reveal', x: w / 2, y: h / 2 });
     if (autoRipple) {
       queue.push({ at: clock + BEAT_GAP, x: w / 2, y: h / 2, scale: BEAT_SOFT });
@@ -186,9 +142,8 @@ export function initDotGrid(canvas) {
     }
   });
 
-  /* Frame loop: runs only while the canvas is on screen and the tab visible.
-     The worker gets elapsed time (dt), not timestamps: a worker's clock has
-     a different origin from the page's. */
+  /* Frame loop only while on screen and visible. The worker gets dt, not
+     timestamps (different clock origin). */
   let raf = 0, last = 0, acc = 0, onScreen = false;
 
   function frame(ts) {
@@ -212,13 +167,11 @@ export function initDotGrid(canvas) {
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     clearTimeout(purge);
-    // Drop live ripples once offscreen so returning is cheap and calm.
     if (!onScreen) purge = setTimeout(() => post({ type: 'purge' }), 2000);
     run();
   }, { rootMargin: '200px' }).observe(canvas);
   document.addEventListener('visibilitychange', run);
 
-  /* Resize: only when the size (or dpr) really changed. */
   let timer = 0;
   new ResizeObserver(() => {
     clearTimeout(timer);
@@ -230,7 +183,7 @@ export function initDotGrid(canvas) {
     }, RESIZE_DEBOUNCE);
   }).observe(canvas);
 
-  /* Input. Press and drag only - hover would never let the field rest. */
+  /* input: press and drag only */
   let dragging = false, lastX = 0, lastY = 0, lastTs = -Infinity;
   const taps = new Map();
   let rect = null;
@@ -281,8 +234,4 @@ export function initDotGrid(canvas) {
   return worker;
 }
 
-/* Every field on the page, not the intro's alone: the puff carries one too
-   and the function was already written per canvas. Each gets its own worker,
-   which is the honest cost - a worker owns the OffscreenCanvas it was handed
-   and cannot be given a second. No page has more than one besides. */
 document.querySelectorAll('canvas.field').forEach((c) => initDotGrid(c));
