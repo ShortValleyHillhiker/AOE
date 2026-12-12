@@ -1,1 +1,52 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Artiklar on AOE studio</title><link>https://aoe.studio/beta/posts/</link><description>Recent content in Artiklar on AOE studio</description><generator>Hugo</generator><language>sv-SE</language><lastBuildDate>Wed, 18 Nov 2026 09:00:00 +0100</lastBuildDate><atom:link href="https://aoe.studio/beta/posts/index.xml" rel="self" type="application/rss+xml"/><item><title>Ett raster som håller</title><link>https://aoe.studio/beta/posts/ett-raster-som-haller/</link><pubDate>Wed, 18 Nov 2026 09:00:00 +0100</pubDate><guid>https://aoe.studio/beta/posts/ett-raster-som-haller/</guid><description>&lt;p&gt;Placeholder: artikelns text står här. Rubriken, datumet och ingressen ovan är&#10;det som syns i rutnätet på startsidan.&lt;/p&gt;</description></item><item><title>Två poler räcker</title><link>https://aoe.studio/beta/posts/tva-poler-racker/</link><pubDate>Fri, 02 Oct 2026 09:00:00 +0100</pubDate><guid>https://aoe.studio/beta/posts/tva-poler-racker/</guid><description>&lt;p&gt;Placeholder: artikelns text står här. Rubriken, datumet och ingressen ovan är&#10;det som syns i rutnätet på startsidan.&lt;/p&gt;</description></item><item><title>Kontrast är inte en åsikt</title><link>https://aoe.studio/beta/posts/kontrast-ar-inte-en-asikt/</link><pubDate>Fri, 21 Aug 2026 09:00:00 +0100</pubDate><guid>https://aoe.studio/beta/posts/kontrast-ar-inte-en-asikt/</guid><description>&lt;p&gt;Placeholder: artikelns text står här. Rubriken, datumet och ingressen ovan är&#10;det som syns i rutnätet på startsidan.&lt;/p&gt;</description></item><item><title>Typsnitt i två röster</title><link>https://aoe.studio/beta/posts/typsnitt-i-tva-roster/</link><pubDate>Tue, 09 Jun 2026 09:00:00 +0100</pubDate><guid>https://aoe.studio/beta/posts/typsnitt-i-tva-roster/</guid><description>&lt;p&gt;Placeholder: artikelns text står här. Rubriken, datumet och ingressen ovan är&#10;det som syns i rutnätet på startsidan.&lt;/p&gt;</description></item><item><title>Rörelse med spärrar</title><link>https://aoe.studio/beta/posts/rorelse-med-sparrar/</link><pubDate>Mon, 27 Apr 2026 09:00:00 +0100</pubDate><guid>https://aoe.studio/beta/posts/rorelse-med-sparrar/</guid><description>&lt;p&gt;Placeholder: artikelns text står här. Rubriken, datumet och ingressen ovan är&#10;det som syns i rutnätet på startsidan.&lt;/p&gt;</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Artiklar on AOE studio</title>
+		<link>https://aoe.studio/beta/posts/</link>
+		<description>Recent content in Artiklar on AOE studio</description>
+		<generator>Hugo</generator>
+		<language>sv-SE</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 18 Nov 2026 09:00:00 +0100</lastBuildDate>
+		
+			<atom:link href="https://aoe.studio/beta/posts/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Gutenberg: så sköter ni hemsidan själva</title>
+				<link>https://aoe.studio/beta/posts/gutenberg-sa-skoter-ni-hemsidan-sjalva/</link>
+				<pubDate>Wed, 18 Nov 2026 09:00:00 +0100</pubDate>
+				<guid>https://aoe.studio/beta/posts/gutenberg-sa-skoter-ni-hemsidan-sjalva/</guid>
+				<description>&lt;p&gt;Gutenberg är redigeraren i WordPress. Sedan 2018 bygger ni sidor av block i&#xA;stället för att skriva i en enda textruta: en rubrik är ett block, en bild är&#xA;ett block och en knapp är ett block. Ni ser ungefär hur sidan kommer att se ut&#xA;medan ni arbetar, och ni behöver inte kunna någon kod.&lt;/p&gt;&#xA;&lt;p&gt;Det låter enkelt, och det är det. Men friheten har en baksida.&lt;/p&gt;&#xA;&lt;h2 id=&#34;friheten-är-problemet&#34;&gt;Friheten är problemet&lt;/h2&gt;&#xA;&lt;p&gt;Ett vanligt WordPress-tema ger redaktören hundratals val: färger, typsnitt,&#xA;avstånd och kolumner. Efter ett år har sajten fem nyanser av blått, tre&#xA;rubrikstorlekar som nästan är lika och knappar som ser olika ut på varje sida.&#xA;Ingen har gjort fel med flit. Verktyget lät dem.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>WCAG 2.2: vad kraven betyder för er hemsida</title>
+				<link>https://aoe.studio/beta/posts/wcag-2-2-vad-kraven-betyder-for-er-hemsida/</link>
+				<pubDate>Fri, 02 Oct 2026 09:00:00 +0100</pubDate>
+				<guid>https://aoe.studio/beta/posts/wcag-2-2-vad-kraven-betyder-for-er-hemsida/</guid>
+				<description>&lt;p&gt;WCAG är de riktlinjer för tillgänglighet på webben som nästan alla krav&#xA;hänvisar till. Den senaste versionen, WCAG 2.2, kom 2023. Nivå AA är den nivå&#xA;som lagar och upphandlingar brukar kräva, och det är den nivå vi garanterar i&#xA;allt vi bygger.&lt;/p&gt;&#xA;&lt;p&gt;Sedan juni 2025 gäller dessutom EU:s tillgänglighetsdirektiv i Sverige, bland&#xA;annat för e-handel. Men det bästa skälet att bry sig är enklare: en sajt som&#xA;fungerar för fler fungerar bättre för alla.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>En kanal ni faktiskt äger</title>
+				<link>https://aoe.studio/beta/posts/en-kanal-ni-faktiskt-ager/</link>
+				<pubDate>Fri, 21 Aug 2026 09:00:00 +0100</pubDate>
+				<guid>https://aoe.studio/beta/posts/en-kanal-ni-faktiskt-ager/</guid>
+				<description>&lt;p&gt;Många företag lägger nästan all sin kommunikation i sociala medier. Det är&#xA;lätt att förstå. Det är gratis att börja, publiken finns redan där och ett&#xA;inlägg är ute på en minut.&lt;/p&gt;&#xA;&lt;p&gt;Men allt ni publicerar där finns på någon annans plattform, på någon annans&#xA;villkor.&lt;/p&gt;&#xA;&lt;h2 id=&#34;det-ni-lånar&#34;&gt;Det ni lånar&lt;/h2&gt;&#xA;&lt;p&gt;I sociala medier styr plattformen vem som ser era inlägg, och den kan ändra&#xA;det över en natt. Den bestämmer hur ert innehåll ser ut: samma ruta, samma&#xA;typsnitt och samma knappar som alla andra har. Och kontot kan stängas, av&#xA;misstag eller med flit, utan att ni kan göra mycket åt det.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>En WordPress-sajt som ingen sköter</title>
+				<link>https://aoe.studio/beta/posts/en-wordpress-sajt-som-ingen-skoter/</link>
+				<pubDate>Tue, 09 Jun 2026 09:00:00 +0100</pubDate>
+				<guid>https://aoe.studio/beta/posts/en-wordpress-sajt-som-ingen-skoter/</guid>
+				<description>&lt;p&gt;WordPress driver en stor del av alla webbplatser i världen. Det är en styrka:&#xA;systemet är beprövat, och det finns hjälp att få. Men det gör också WordPress&#xA;till ett populärt mål för den som letar efter sajter att ta sig in på.&lt;/p&gt;&#xA;&lt;p&gt;En sajt som lanseras och sedan lämnas åt sig själv blir sårbarare för varje&#xA;månad som går.&lt;/p&gt;&#xA;&lt;h2 id=&#34;det-som-händer-i-det-tysta&#34;&gt;Det som händer i det tysta&lt;/h2&gt;&#xA;&lt;p&gt;WordPress, temat och alla plugins får uppdateringar, ofta för att någon har&#xA;hittat ett säkerhetshål. De flesta sårbarheter som hittas sitter i plugins,&#xA;inte i WordPress självt. Uppdateras de inte står hålet öppet.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Ett varumärke som går att bygga vidare på</title>
+				<link>https://aoe.studio/beta/posts/ett-varumarke-som-gar-att-bygga-vidare-pa/</link>
+				<pubDate>Mon, 27 Apr 2026 09:00:00 +0100</pubDate>
+				<guid>https://aoe.studio/beta/posts/ett-varumarke-som-gar-att-bygga-vidare-pa/</guid>
+				<description>&lt;p&gt;Ett varumärke är mer än en logotyp. Det är det människor förväntar sig av er&#xA;innan de har träffat er, och det byggs av allt de ser: färgerna, typsnitten,&#xA;tonen i texterna och hur luftig eller tät en sida känns.&lt;/p&gt;&#xA;&lt;p&gt;För att det ska hålla måste det gå att använda, även för den som inte är&#xA;designer.&lt;/p&gt;&#xA;&lt;h2 id=&#34;från-manual-till-regler&#34;&gt;Från manual till regler&lt;/h2&gt;&#xA;&lt;p&gt;Den klassiska grafiska manualen visar hur det ska se ut. Det är bra för en&#xA;affisch, men en hemsida ändras varje vecka av människor som aldrig har öppnat&#xA;manualen.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

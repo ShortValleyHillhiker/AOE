@@ -1,1 +1,3 @@
+# Förhandsversion: ingen robot får indexera något här.
 User-agent: *
+Disallow: /
