@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Case on AOE studio</title>
+		<link>https://aoe.studio/beta/case/</link>
+		<description>Recent content in Case on AOE studio</description>
+		<generator>Hugo</generator>
+		<language>sv-SE</language>
+		
+		
+		
+		
+			<atom:link href="https://aoe.studio/beta/case/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Norrskog</title>
+				<link>https://aoe.studio/beta/case/norrskog/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://aoe.studio/beta/case/norrskog/</guid>
+				<description>&lt;figure class=&#34;case-media&#34; style=&#34;--media-natural: 2400 / 1200&#34;&gt;&#xA;&#x9;&lt;img src=&#34;https://picsum.photos/2400/1200?random=21&#34; alt=&#34;Platshållarbild&#34; loading=&#34;lazy&#34;&gt;&#xA;&lt;/figure&gt;&lt;figure class=&#34;case-media&#34; style=&#34;--media-natural: 1600 / 1200&#34;&gt;&#xA;&#x9;&lt;img src=&#34;https://picsum.photos/1600/1200?random=22&#34; alt=&#34;Platshållarbild&#34; loading=&#34;lazy&#34;&gt;&#xA;&lt;/figure&gt;&lt;figure class=&#34;case-quote&#34;&gt;&#xA;&#x9;&lt;blockquote&gt;”Ett platshållarcitat som bär berättelsen vidare mellan bilderna.”&lt;/blockquote&gt;&lt;figcaption&gt;Förnamn Efternamn, vd Norrskog&lt;/figcaption&gt;&#xA;&lt;/figure&gt;&#xA;&#xA;&lt;div class=&#34;case-row&#34;&gt;&#xA;&#x9;&lt;figure class=&#34;case-media&#34; style=&#34;--media-natural: 1200 / 1500&#34;&gt;&#xA;&#x9;&lt;img src=&#34;https://picsum.photos/1200/1500?random=23&#34; alt=&#34;Platshållarbild&#34; loading=&#34;lazy&#34;&gt;&#xA;&lt;/figure&gt;&lt;figure class=&#34;case-media&#34; style=&#34;--media-natural: 1200 / 1500&#34;&gt;&#xA;&#x9;&lt;img src=&#34;https://picsum.photos/1200/1500?random=24&#34; alt=&#34;Platshållarbild&#34; loading=&#34;lazy&#34;&gt;&#xA;&lt;/figure&gt;&#xA;&lt;/div&gt;&#xA;&#xA;&lt;figure class=&#34;case-media large&#34; style=&#34;--media-natural: 2400 / 1350&#34;&gt;&#xA;&#x9;&lt;img src=&#34;https://picsum.photos/2400/1350?random=25&#34; alt=&#34;Platshållarbild&#34; loading=&#34;lazy&#34;&gt;&#xA;&lt;/figure&gt;</description>
+			</item>
+	</channel>
+</rss>

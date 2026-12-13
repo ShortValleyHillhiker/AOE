@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="sv">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>WordPress-utveckling i Göteborg | AOE studio</title>
+	<meta name="description" content="WordPress-utveckling i Göteborg: egna teman, block, mönster och plugins. AOE studio bygger säkra, snabba sajter som ni sköter själva." />
+	<meta name="author" content="AOE studio" />
+	<meta name="robots" content="noindex, nofollow" />
+	<link rel="canonical" href="https://aoe.studio/beta/tjanster/wordpress/" />
+
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="AOE studio" />
+	<meta property="og:locale" content="sv_SE" />
+	<meta property="og:title" content="WordPress-utveckling i Göteborg | AOE studio" />
+	<meta property="og:description" content="WordPress-utveckling i Göteborg: egna teman, block, mönster och plugins. AOE studio bygger säkra, snabba sajter som ni sköter själva." />
+	<meta property="og:url" content="https://aoe.studio/beta/tjanster/wordpress/" />
+
+	<meta name="twitter:card" content="summary" />
+	<meta name="twitter:title" content="WordPress-utveckling i Göteborg | AOE studio" />
+	<meta name="twitter:description" content="WordPress-utveckling i Göteborg: egna teman, block, mönster och plugins. AOE studio bygger säkra, snabba sajter som ni sköter själva." />
+	<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://aoe.studio/beta/#studio","@type":"ProfessionalService","address":{"@type":"PostalAddress","addressCountry":"SE","addressLocality":"Göteborg","addressRegion":"Västra Götalands län","postalCode":"411 37","streetAddress":"Engelbrektsgatan 34"},"areaServed":{"@type":"City","name":"Göteborg"},"description":"Vi är en reklam- och designbyrå i Göteborg som bygger varumärken, webbplattformar och kampanjer.","email":"hej@aoestudio.se","name":"AOE studio","url":"https://aoe.studio/beta/"},{"@type":"Service","areaServed":{"@type":"City","name":"Göteborg"},"description":"WordPress-utveckling i Göteborg: egna teman, block, mönster och plugins. AOE studio bygger säkra, snabba sajter som ni sköter själva.","name":"WordPress-utveckling i Göteborg","provider":{"@id":"https://aoe.studio/beta/#studio"},"serviceType":"WordPress-utveckling","url":"https://aoe.studio/beta/tjanster/wordpress/"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ja, om ni vill sköta innehållet själva: skriva texter, byta bilder och skapa nya sidor. Ni behöver inte kunna något om webb.\nVill ni hellre att vi gör ändringarna behöver ni inte WordPress. Då bygger vi hemsidan för hand, utan CMS. Läs mer under webbdesign."},"name":"Passar WordPress oss?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"För att det är säkert, snabbt, användarvänligt och går att bygga ut del för del, när det byggs rätt. Med blockverktyget Gutenberg skriver ni texter, bygger nya sidor och byter bilder utan att ringa oss."},"name":"Varför bygger ni i WordPress?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ett block är en enskild del, som en rubrik, en bild eller en knapp. Ett mönster, pattern på engelska, är flera block som redan är satta ihop till en färdig sektion. Ni infogar det på sidan och byter ut innehållet.\nMönster kan också synkas. Då ändrar ni på ett ställe, till exempel en kontaktruta, och den uppdateras på alla sidor där den används. Läs mer om mönster och block i Gutenberg."},"name":"Vad är mönster i WordPress?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ja, om det byggs och sköts rätt. Riskerna sitter oftast i plugins och i sajter som ingen uppdaterar. Därför bygger vi de grundläggande funktionerna själva och håller antalet plugins från andra så lågt som möjligt."},"name":"Är WordPress säkert?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ja, för alla grundläggande funktioner så långt det går. Vår egen SEO-plugin är ett exempel. Ni får färre beroenden av andra, färre licenser att betala för och funktioner som bara gör det ni behöver.\nFör något så stort som en hel webbutik använder vi WooCommerce."},"name":"Bygger ni egna WordPress-plugins?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ja. WordPress ger en bra grund, och vår egen SEO-plugin sköter det tekniska: titlar, beskrivningar, sitemap och strukturerad data. Resten avgörs av hur snabb sajten är och hur bra innehållet svarar på det folk söker efter."},"name":"Är WordPress bra för SEO?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ja. Vi bygger integrationer mot andra system via deras API, till exempel Salesforce, en kalender eller ett affärssystem."},"name":"Kan WordPress kopplas till andra system?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Nej, och det är ett bra exempel på hur vi tänker. Vi kan webb och ändrar direkt i koden, så vi behöver inget redigeringsverktyg. Vill ni kunna ändra själva utan att röra kod är WordPress rätt val."},"name":"Är er egen sajt byggd i WordPress?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ja. WordPress, teman och plugins behöver uppdateras, ofta av säkerhetsskäl. En sajt som inte sköts blir sårbar. Vi erbjuder löpande skötsel mot en avgift, och det är bara där uppdateringar av våra egna plugins ingår. Läs mer under webbdesign."},"name":"Behöver en WordPress-sajt skötas?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Ni äger temat och allt innehåll. Våra egna plugins äger vi, men de ingår i paketet och ni får fortsätta använda dem även utan löpande skötsel.\nLöpande uppdateringar av våra plugins ingår bara i skötseln. Avslutar ni den uppdaterar vi allt till senaste version en sista gång. Därefter blir sajten en säkerhetsrisk med tiden, om den inte uppdateras. Ni kan köpa enstaka säkerhetsuppdateringar av oss när det behövs."},"name":"Vem äger temat och era plugins?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Vi har vårt kontor på Engelbrektsgatan 34 i Göteborg. Där håller vi gärna workshoppen som inleder varje projekt."},"name":"Var finns ni?"}]}]}</script>
+
+
+
+	<link rel="preload" as="font" type="font/woff2" href="/beta/fonts/plex-mono-400.woff2" crossorigin>
+	<link rel="preload" as="font" type="font/woff2" href="/beta/fonts/plex-sans-500.woff2" crossorigin>
+	
+	
+	
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+		
+			
+		
+	
+	
+	
+		
+	
+	<link rel="stylesheet" href="/beta/css/site.min.14dabbc7a3b579595e7e8a79cf7cfc2acba5ea343f0a107c2572c39bd6145358.css" integrity="sha256-FNq7x6O1eVlefop5z3z8Ksul6jQ/ChB8JXLDm9YUU1g=">
+
+	
+	
+		
+			
+			
+			<script type="module" src="/beta/js/reveal.min.6b5de8243f633b95fc448a072cddfe595489df1da9a7f90105ab202b23835021.js" integrity="sha256-a13oJD9jO5X8RIoHLN3&#43;WVSJ3x2pp/kBBasgKyODUCE="></script>
+		
+	
+		
+			
+			
+			<script type="module" src="/beta/js/nav.min.8da42b71a5e9986d65ab6148c22c1aaa2e277ea11fcb50ca1e604fa73cd58130.js" integrity="sha256-jaQrcaXpmG1lq2FIwiwaqi4nfqEfy1DKHmBPpzzVgTA="></script>
+		
+	
+		
+			
+			
+			<script type="module" src="/beta/js/accordion.min.13312dcc57c95f857f98b684f55293c9437dc9d1d01bb13965b698449a508a51.js" integrity="sha256-EzEtzFfJX4V/mLaE9VKTyUN9ydHQG7E5ZbaYRJpQilE="></script>
+		
+	
+		
+			
+			
+			<script type="module" src="/beta/js/media.min.8564ff743a8fd69aad41adf05e11a5a44df08e4bd03f681aca5b63481d97d886.js" integrity="sha256-hWT/dDqP1pqtQa3wXhGlpE3wjkvQP2gayltjSB2X2IY="></script>
+		
+	
+		
+			
+			
+			<script type="module" src="/beta/js/profiles.min.5ddf5ec50c711dd22879bad60d4fdd216c1f8db77a5ac23949d3213732fab2ba.js" integrity="sha256-Xd9exQxxHdIoebrWDU/dIWwfjbd6WsI5SdMhNzL6sro="></script>
+		
+	
+	
+	
+		
+			
+			
+			<script src="/beta/js/smooth-scroll.min.2b479a06d2ca27b3f87d1c9e59af34135ae1efef9ffc2ad4bc734b414c09e068.js" integrity="sha256-K0eaBtLKJ7P4fRyeWa80E1rh7&#43;&#43;f/CrUvHNLQUwJ4Gg=" data-lenis="/beta/js/vendor/lenis.min.68d061916eca9bc1e15756dbec92d4e14802fb2bdfd2452b997740ac7a80e65d.js" data-lenis-integrity="sha256-aNBhkW7Km8HhV1bb7JLU4UgC&#43;yvf0kUrmXdArHqA5l0=" defer></script>
+		
+	
+
+
+	
+	
+	
+	
+		
+		
+		
+			<script type="module">
+				const go = () => import("\/beta\/js\/field\/canvas.js");
+				const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200));
+				if (document.readyState === "complete") idle();
+				else addEventListener("load", idle, { once: true });
+			</script>
+		
+	
+
+	
+	<script>
+		(() => {
+			const root = document.documentElement;
+			root.classList.add("js");
+			document.addEventListener("DOMContentLoaded", () => {
+				if (!root.classList.contains("has-reveal")) root.classList.remove("js");
+			});
+
+			const KEY = "aoe:visited";
+			
+			const read = () => {
+				try { return sessionStorage.getItem(KEY) === "true"; } catch { return false; }
+			};
+			const write = () => {
+				try { sessionStorage.setItem(KEY, "true"); } catch { }
+			};
+
+			const seen = read();
+			setTimeout(write, 500);
+
+			if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+				root.classList.add("is-no-cover");
+				return;
+			}
+
+			const ms = (name) => {
+				const raw = getComputedStyle(root).getPropertyValue(name).trim();
+				const value = parseFloat(raw) * (raw.endsWith("ms") ? 1 : 1000);
+				return Number.isFinite(value) ? value : 0;
+			};
+			root.classList.add("is-cover");
+			setTimeout(() => root.classList.remove("is-cover"), ms("--cover_life"));
+		})();
+	</script>
+</head>
+
+
+<body>
+	<a class="skip-link button" href="#content">Hoppa till innehållet</a>
+	<svg class="sprite" aria-hidden="true">
+	<symbol id="arrow" viewBox="0 0 10 10">
+		<polygon points="0,0 10,0 10,10" />
+	</symbol>
+</svg>
+
+	<div class="intro-cover" aria-hidden="true">
+		<svg class="intro-cover_mark" viewBox="0 0 146.09 69.57">
+            <path d="M19.01 33.1c1.63-.09 2.84-1.54 2.66-3.16-3.98-34.76 31.65.47 7.2 4.04-43.82 6.39-12.07 41.68 11.75 34.65 17.8-5.26 25.42-23.46 20.18-42.13C55.57 7.85 38.03-3.56 21.64 1.04 8.83 4.64.51 16.97.0 31.09c-.06 1.65 1.35 2.98 2.99 2.89l16.02-.88zm20.84.54c.36.91 5.09 14.4.71 19.2-.37.41-2.59 2.76-5.79 2.31-3.84-.52-7.45-4.84-7.24-7.94.16-2.35 1.2-4.6 6.59-6.64 3.09-1.17 6.22-5.61 5.73-6.94z"></path>
+            <path d="M102.24 26.59C97 7.93 79.67-3.54 63.56.99 47.44 5.51 38.61 24.31 43.85 42.98c5.24 18.67 22.56 30.13 38.68 25.61 16.12-4.53 24.95-23.33 19.71-42zM78.81 55.31c-4.92 1.38-11.49-6.69-14.67-18.02-3.19-11.34-1.77-21.64 3.14-23.03 4.92-1.38 11.49 6.69 14.67 18.02 3.19 11.34 1.77 21.64-3.14 23.03z"></path>
+            <path d="M127.07 36.47c-1.63.09-2.84 1.54-2.66 3.16 3.98 34.76-31.65-.47-7.2-4.04C161.03 29.2 129.28-6.09 105.46.94 87.66 6.2 80.04 24.4 85.28 43.07c5.24 18.66 22.78 30.07 39.16 25.47 12.81-3.6 21.13-15.93 21.64-30.06.06-1.65-1.35-2.98-2.99-2.89l-16.02.88zm-20.84-.54c-.36-.91-5.09-14.4-.71-19.2.37-.41 2.59-2.76 5.79-2.31 3.84.52 7.45 4.84 7.24 7.94-.16 2.35-1.2 4.6-6.59 6.64-3.09 1.17-6.22 5.61-5.73 6.94z"></path>
+        </svg>
+	</div>
+
+	<header>
+	<div class="header-wrapper">
+		<div class="overlay" data-lenis-prevent>
+			<div class="overlay-scrim" data-overlay-close></div>
+
+			
+			<nav class="header-nav" id="site-nav" aria-label="Huvudmeny">
+				<ul data-reveal="block" data-reveal-part="action">
+					
+						<li><a class="nav-wrapper" href="/beta/case/" data-mark="triangle"><span class="mark" aria-hidden="true"></span>Case</a>
+</li>
+					
+						<li><a class="nav-wrapper" href="/beta/tjanster/" data-mark="circle"><span class="mark" aria-hidden="true"></span>Tjänster</a>
+</li>
+					
+						<li><a class="nav-wrapper" href="/beta/om-oss/" data-mark="square"><span class="mark" aria-hidden="true"></span>Om oss</a>
+</li>
+					
+				</ul>
+			</nav>
+
+			<section class="overlay-contact" id="site-contact" tabindex="-1" aria-label="Kontakt" data-reveal="block"
+				data-reveal-part="action">
+				
+					<p class="overlay-contact_lead">Söker ni en kreativ partner? Nya uppdrag och samarbeten börjar här.</p>
+					<ul>
+						<li><a href="mailto:hej@aoestudio.se">hej@aoestudio.se</a></li>
+						<li><a href="tel:&#43;46700000000">&#43;46 70 000 00 00</a></li>
+					</ul>
+					<p><small>Engelbrektsgatan 34, 411 37 Göteborg</small></p>
+				
+			</section>
+
+		</div>
+
+		<a class="header-logo nav-wrapper" href="/beta/" aria-label="AOE studio – startsidan"><svg aria-hidden="true" focusable="false"
+					viewBox="0 0 146.09 69.57">
+					<path
+						d="M102.24 26.59C97 7.93 79.67-3.54 63.56.99 47.44 5.51 38.61 24.31 43.85 42.98c5.24 18.67 22.56 30.13 38.68 25.61 16.12-4.53 24.95-23.33 19.71-42zM78.81 55.31c-4.92 1.38-11.49-6.69-14.67-18.02-3.19-11.34-1.77-21.64 3.14-23.03 4.92-1.38 11.49 6.69 14.67 18.02 3.19 11.34 1.77 21.64-3.14 23.03z">
+					</path>
+					<path
+						d="M19.01 33.1c1.63-.09 2.84-1.54 2.66-3.16-3.98-34.76 31.65.47 7.2 4.04-43.82 6.39-12.07 41.68 11.75 34.65 17.8-5.26 25.42-23.46 20.18-42.13C55.57 7.85 38.03-3.56 21.64 1.04 8.83 4.64.51 16.97.0 31.09c-.06 1.65 1.35 2.98 2.99 2.89l16.02-.88zm20.84.54c.36.91 5.09 14.4.71 19.2-.37.41-2.59 2.76-5.79 2.31-3.84-.52-7.45-4.84-7.24-7.94.16-2.35 1.2-4.6 6.59-6.64 3.09-1.17 6.22-5.61 5.73-6.94z">
+					</path>
+					<path
+						d="M127.07 36.47c-1.63.09-2.84 1.54-2.66 3.16 3.98 34.76-31.65-.47-7.2-4.04C161.03 29.2 129.28-6.09 105.46.94 87.66 6.2 80.04 24.4 85.28 43.07c5.24 18.66 22.78 30.07 39.16 25.47 12.81-3.6 21.13-15.93 21.64-30.06.06-1.65-1.35-2.98-2.99-2.89l-16.02.88zm-20.84-.54c-.36-.91-5.09-14.4-.71-19.2.37-.41 2.59-2.76 5.79-2.31 3.84.52 7.45 4.84 7.24 7.94-.16 2.35-1.2 4.6-6.59 6.64-3.09 1.17-6.22 5.61-5.73 6.94z">
+					</path>
+				</svg></a>
+
+
+		<div class="header-actions">
+			
+			<button class="nav-wrapper header-contact" type="button" data-panel-toggle="contact"
+				aria-controls="site-contact" aria-expanded="false">Kontakta oss</button>
+			<button class="nav-wrapper header-toggle" type="button" data-panel-toggle="nav" aria-controls="site-nav"
+				aria-expanded="false" aria-label="Meny" data-label-open="Stäng">
+				<span class="header-toggle_box" aria-hidden="true"></span>
+			</button>
+		</div>
+	</div>
+</header>
+
+
+	
+	<div class="sheet">
+		<main id="content" tabindex="-1">
+			
+	<section class="page-head" data-reveal="block">
+	<h1>WordPress-utveckling i Göteborg</h1>
+	
+</section>
+
+
+	<section class="page-body service-body">
+		
+			<div class="service-intro page-prose" data-reveal="block"><p>Ni ska inte behöva kunna webb för att sköta er egen hemsida.</p>
+<p>Vi bygger WordPress-sajter från grunden: egna teman, egna block och mönster i Gutenberg och egna plugins för det grundläggande. Det gör sajten säker, snabb och lätt att bygga ut. Nya sidor bygger ni själva av mönster, färdiga sektioner där ni bara byter text och bild.</p>
+<p>Kan ni skriva ett mejl kan ni uppdatera hemsidan. Vill ni hellre slippa <a href="/beta/tjanster/webbdesign/">bygger vi en utan WordPress</a> och gör ändringarna åt er.</p>
+</div>
+		
+
+		
+
+		
+			<div class="accordion service-block" data-reveal="block"><h2 class="block-head_title h3">Därför bygger vi i WordPress</h2><p class="block-head_lede">WordPress är säkert, snabbt, användarvänligt och skalbart, om det byggs rätt. Så här gör vi.</p>
+
+	<div class="accordion_list" data-reveal-part="group">
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="därför-bygger-vi-i-wordpress-säkert">
+					<span>Säkert</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="därför-bygger-vi-i-wordpress-säkert">
+				<p>De flesta säkerhetshål i WordPress sitter i plugins. Därför bygger vi egna plugins för alla grundläggande funktioner, till exempel SEO. Då vet vi vad koden gör och kan rätta den själva, i stället för att vänta på någon annan.</p>
+<p>WordPress behöver också skötas. Med löpande skötsel uppdaterar och övervakar vi sajten, våra egna plugins inräknade, så att den håller sig säker även när ingen tittar.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="därför-bygger-vi-i-wordpress-snabbt">
+					<span>Snabbt</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="därför-bygger-vi-i-wordpress-snabbt">
+				<p>Många WordPress-sajter blir långsamma av färdiga teman och sidbyggare som laddar mer än sidan behöver. Vi bygger temat och blocken själva, så att det bara finns kod som används.</p>
+<p>Sidorna sparas dessutom färdiga i en cache, så att de inte behöver byggas om för varje besökare.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="därför-bygger-vi-i-wordpress-användarvänligt">
+					<span>Användarvänligt</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="därför-bygger-vi-i-wordpress-användarvänligt">
+				<p>Era redaktörer ska inte behöva vara utvecklare. Vi bygger egna block i Gutenberg, redigeraren i WordPress, med bra standardval som gör att det rätta blir det lättaste.</p>
+<p>Av blocken gör vi mönster: färdiga sektioner i ert varumärke, till exempel en puff, ett citat eller en lista med medarbetare. Ni väljer ett mönster, byter text och bild, och sektionen ser ut som resten av sajten. Ingen behöver börja med en tom sida.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="därför-bygger-vi-i-wordpress-skalbart">
+					<span>Skalbart</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="därför-bygger-vi-i-wordpress-skalbart">
+				<p>När verksamheten växer bygger vi ut sajten med nya block, mönster, funktioner och kopplingar, utan att den behöver göras om. Det kan vara evenemang, lediga jobb eller en koppling till Salesforce via deras API.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="därför-bygger-vi-i-wordpress-estetiskt">
+					<span>Estetiskt</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="därför-bygger-vi-i-wordpress-estetiskt">
+				<p>Fritt att skapa, svårt att göra fult. Temat är satt i ert varumärke, och blocken tål långa rubriker, fel bildformat och tomma fält.</p>
+<p>Vi ger också WordPress egna block en stil, så att även fri redigering ser ut som resten av sajten.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="därför-bygger-vi-i-wordpress-tillgängligt">
+					<span>Tillgängligt</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="därför-bygger-vi-i-wordpress-tillgängligt">
+				<p>Vi bygger teman som uppfyller <a href="/beta/artiklar/wcag-2-2-vad-kraven-betyder-for-er-hemsida/">WCAG 2.2 AA</a> och garanterar det vid leverans. Kontrasten är säkerställd för alla färgkombinationer som går att välja, och blocken har tangentbordsstöd, synligt fokus och påminner om alt-text.</p>
+<p>Det gör sajten bättre för alla besökare, och det är ofta ett krav för den som säljer till offentlig sektor eller konsumenter.</p>
+
+			</div>
+		</div>
+	</div>
+</div>
+		
+
+		
+			<section class="profiles service-block" data-reveal="block"><h2 class="block-head_title h3">Ert varumärke, inte en mall</h2><p class="block-head_lede">Ett varumärke är det människor förväntar sig av er innan de har träffat er, och webbplatsen är ofta det första de ser. Därför formar vi plattformen efter ert varumärke: färg, typografi, form och tonläge. Byt profil nedan och se hur samma innehåll kan kännas helt olika.</p>
+
+	<fieldset class="profiles_switch" data-reveal-part="group">
+		<legend class="visually-hidden">Välj profil</legend>
+		<label class="button ghost">
+			<input class="visually-hidden" type="radio" name="profile-wordpress" value="calm" checked>
+			Nordisk
+		</label>
+		<label class="button ghost">
+			<input class="visually-hidden" type="radio" name="profile-wordpress" value="bold">
+			Kontrast
+		</label>
+		<label class="button ghost">
+			<input class="visually-hidden" type="radio" name="profile-wordpress" value="play">
+			Lekfull
+		</label>
+		<label class="button ghost">
+			<input class="visually-hidden" type="radio" name="profile-wordpress" value="minimal">
+			Minimal
+		</label>
+	</fieldset>
+	<div class="profiles_stage" data-reveal-part="text">
+		<div class="pf" data-nosnippet>
+			<div class="pf_bar">
+				<span class="pf_logo">Ert varumärke</span>
+				<span class="pf_nav"><span>Tjänster</span><span>Om er</span><span>Kontakt</span></span>
+				<span class="pf_menu">Meny</span>
+			</div>
+			<div class="pf_hero">
+				<div class="pf_copy">
+					<p class="pf_title"><span>Det</span> <span>här</span> <span>kan</span> <span>vara</span> <span>er</span> <span>startsida</span></p>
+					<p class="pf_lede">Samma innehåll i alla fyra. Byt profil och se hur färg, typsnitt och form ändrar hur ni uppfattas.</p>
+					<span class="pf_button">Byt profil ovan</span>
+				</div>
+				<div class="pf_media" aria-hidden="true">
+					<span></span><span></span><span></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<p class="profiles_link"><a class="nav-wrapper button ghost" href="/beta/tjanster/varumarkesdesign/" data-arrow="down-end">Varumärket först: läs om vår varumärkesdesign<svg class="arrow" aria-hidden="true"><use href="#arrow" /></svg>
+</a>
+</p>
+</section>
+		
+
+		
+			<section class="steps service-block" data-reveal="block"><h2 class="block-head_title h3">Så bygger vi er hemsida i WordPress</h2><p class="block-head_lede">Från första workshop till lansering på cirka sju till elva veckor.</p>
+
+	<ol class="steps_list" data-reveal-part="group">
+		<li class="steps_item">
+			<p class="steps_label" aria-hidden="true">Steg 1</p>
+			<h3 class="steps_heading h4">Genomgång</h3>
+			<p class="service-item_copy">Vi håller en workshop och går igenom er sajt, era kanaler, budskap och uttryck. Ni får ett kort dokument om vad som fungerar, vad som inte gör det och vad plattformen ska lösa.</p>
+		</li>
+		<li class="steps_item">
+			<p class="steps_label" aria-hidden="true">Steg 2</p>
+			<h3 class="steps_heading h4">Design</h3>
+			<p class="service-item_copy">Färg, typografi, mönster och sidmallar i ert varumärke, med ändringsrundor tills det sitter.</p>
+		</li>
+		<li class="steps_item">
+			<p class="steps_label" aria-hidden="true">Steg 3</p>
+			<h3 class="steps_heading h4">Bygge</h3>
+			<p class="service-item_copy">Vi bygger tema, block, mönster och kopplingar. De grundläggande funktionerna kommer från våra egna plugins.</p>
+		</li>
+		<li class="steps_item">
+			<p class="steps_label" aria-hidden="true">Steg 4</p>
+			<h3 class="steps_heading h4">Innehåll och test</h3>
+			<p class="service-item_copy">Vi bygger exempelsidorna, ni fyller på med ert innehåll och vi testar allt mot WCAG 2.2 AA.</p>
+		</li>
+		<li class="steps_item">
+			<p class="steps_label" aria-hidden="true">Steg 5</p>
+			<h3 class="steps_heading h4">Lansering</h3>
+			<p class="service-item_copy">Sajten publiceras och ni får utbildning i Gutenberg och en redaktörsguide. Vill ni ha löpande skötsel fortsätter vi därifrån.</p>
+		</li>
+	</ol>
+</section>
+		
+
+		<section class="puff service-block" data-reveal="block" data-mark="circle">
+	<div class="puff_figure" data-reveal-part="none">
+		<canvas class="field" data-variant="flat" data-image="none" aria-hidden="true"></canvas>
+	</div>
+	<div class="puff_body" data-reveal-part="group"><h2 class="puff_heading h3">Webbplattform: vårt baspaket i WordPress</h2><p class="puff_body-copy">Ett eget tema med block och mönster, tillgänglighet enligt WCAG 2.2 AA och vår egen SEO-plugin. Se vad som ingår och vad ni kan lägga till.</p>
+		<p class="puff_link"><a class="nav-wrapper button ghost" href="/beta/tjanster/webbdesign/" data-arrow="down-end">Se webbplattformen<svg class="arrow" aria-hidden="true"><use href="#arrow" /></svg>
+</a>
+</p>
+	</div>
+</section>
+
+		
+			<div class="accordion service-block" data-reveal="block"><h2 class="block-head_title h3">Vanliga frågor om WordPress</h2><p class="block-head_lede">Om mönster, säkerhet, plugins, SEO, kopplingar och när WordPress passar.</p>
+
+	<div class="accordion_list" data-reveal-part="group">
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-passar-wordpress-oss">
+					<span>Passar WordPress oss?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-passar-wordpress-oss">
+				<p>Ja, om ni vill sköta innehållet själva: skriva texter, byta bilder och skapa nya sidor. Ni behöver inte kunna något om webb.</p>
+<p>Vill ni hellre att vi gör ändringarna behöver ni inte WordPress. Då bygger vi hemsidan för hand, utan CMS. Läs mer under <a href="/beta/tjanster/webbdesign/">webbdesign</a>.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-varför-bygger-ni-i-wordpress">
+					<span>Varför bygger ni i WordPress?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-varför-bygger-ni-i-wordpress">
+				<p>För att det är säkert, snabbt, användarvänligt och går att bygga ut del för del, när det byggs rätt. Med blockverktyget <a href="/beta/artiklar/gutenberg-sa-skoter-ni-hemsidan-sjalva/">Gutenberg</a> skriver ni texter, bygger nya sidor och byter bilder utan att ringa oss.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-vad-är-mönster-i-wordpress">
+					<span>Vad är mönster i WordPress?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-vad-är-mönster-i-wordpress">
+				<p>Ett block är en enskild del, som en rubrik, en bild eller en knapp. Ett mönster, pattern på engelska, är flera block som redan är satta ihop till en färdig sektion. Ni infogar det på sidan och byter ut innehållet.</p>
+<p>Mönster kan också synkas. Då ändrar ni på ett ställe, till exempel en kontaktruta, och den uppdateras på alla sidor där den används. Läs mer om <a href="/beta/artiklar/gutenberg-sa-skoter-ni-hemsidan-sjalva/">mönster och block i Gutenberg</a>.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-är-wordpress-säkert">
+					<span>Är WordPress säkert?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-är-wordpress-säkert">
+				<p>Ja, om det byggs och sköts rätt. Riskerna sitter oftast i plugins och i sajter som ingen uppdaterar. Därför bygger vi de grundläggande funktionerna själva och håller antalet plugins från andra så lågt som möjligt.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-bygger-ni-egna-wordpress-plugins">
+					<span>Bygger ni egna WordPress-plugins?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-bygger-ni-egna-wordpress-plugins">
+				<p>Ja, för alla grundläggande funktioner så långt det går. Vår egen SEO-plugin är ett exempel. Ni får färre beroenden av andra, färre licenser att betala för och funktioner som bara gör det ni behöver.</p>
+<p>För något så stort som en hel webbutik använder vi WooCommerce.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-är-wordpress-bra-för-seo">
+					<span>Är WordPress bra för SEO?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-är-wordpress-bra-för-seo">
+				<p>Ja. WordPress ger en bra grund, och vår egen SEO-plugin sköter det tekniska: titlar, beskrivningar, sitemap och strukturerad data. Resten avgörs av hur snabb sajten är och hur bra innehållet svarar på det folk söker efter.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-kan-wordpress-kopplas-till-andra-system">
+					<span>Kan WordPress kopplas till andra system?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-kan-wordpress-kopplas-till-andra-system">
+				<p>Ja. Vi bygger integrationer mot andra system via deras API, till exempel Salesforce, en kalender eller ett affärssystem.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-är-er-egen-sajt-byggd-i-wordpress">
+					<span>Är er egen sajt byggd i WordPress?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-är-er-egen-sajt-byggd-i-wordpress">
+				<p>Nej, och det är ett bra exempel på hur vi tänker. Vi kan webb och ändrar direkt i koden, så vi behöver inget redigeringsverktyg. Vill ni kunna ändra själva utan att röra kod är WordPress rätt val.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-behöver-en-wordpress-sajt-skötas">
+					<span>Behöver en WordPress-sajt skötas?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-behöver-en-wordpress-sajt-skötas">
+				<p>Ja. WordPress, teman och plugins behöver uppdateras, ofta av säkerhetsskäl. <a href="/beta/artiklar/en-wordpress-sajt-som-ingen-skoter/">En sajt som inte sköts</a> blir sårbar. Vi erbjuder löpande skötsel mot en avgift, och det är bara där uppdateringar av våra egna plugins ingår. Läs mer under <a href="/beta/tjanster/webbdesign/">webbdesign</a>.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-vem-äger-temat-och-era-plugins">
+					<span>Vem äger temat och era plugins?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-vem-äger-temat-och-era-plugins">
+				<p>Ni äger temat och allt innehåll. Våra egna plugins äger vi, men de ingår i paketet och ni får fortsätta använda dem även utan löpande skötsel.</p>
+<p>Löpande uppdateringar av våra plugins ingår bara i skötseln. Avslutar ni den uppdaterar vi allt till senaste version en sista gång. Därefter blir sajten en säkerhetsrisk med tiden, om den inte uppdateras. Ni kan köpa enstaka säkerhetsuppdateringar av oss när det behövs.</p>
+
+			</div>
+		</div>
+		<div class="accordion_item">
+			<h3 class="accordion_heading h5">
+				<button class="accordion_summary" type="button" aria-controls="vanliga-frågor-om-wordpress-var-finns-ni">
+					<span>Var finns ni?</span>
+					<span class="accordion_mark" aria-hidden="true"></span>
+				</button>
+			</h3>
+			<div class="accordion_copy" id="vanliga-frågor-om-wordpress-var-finns-ni">
+				<p>Vi har vårt kontor på Engelbrektsgatan 34 i Göteborg. Där håller vi gärna workshoppen som inleder varje projekt.</p>
+
+			</div>
+		</div>
+	</div>
+</div>
+		
+
+		<p class="page-back" data-reveal="rise"><a class="nav-wrapper button ghost" href="/beta/tjanster/">Alla tjänster</a>
+</p>
+	</section>
+
+		</main>
+
+		<footer>
+	
+		<ul class="footer-list">
+			<li><a href="mailto:hej@aoestudio.se">hej@aoestudio.se</a></li>
+			<li><a href="tel:&#43;46700000000">&#43;46 70 000 00 00</a></li>
+			<li>Engelbrektsgatan 34, 411 37 Göteborg</li>
+		</ul>
+	
+
+	<ul class="footer-list">
+		
+			<li><a href="https://instagram.com/" rel="me noopener">Instagram</a></li>
+		
+			<li><a href="https://linkedin.com/" rel="me noopener">LinkedIn</a></li>
+		
+			<li><a href="https://behance.net/" rel="me noopener">Behance</a></li>
+		
+	</ul>
+</footer>
+
+		
+		<span class="cta-sentinel" aria-hidden="true"></span>
+	</div>
+
+	<aside class="cta" aria-labelledby="cta-heading">
+	<div class="cta-wrapper" data-reveal="block" data-reveal-trigger=".cta-sentinel">
+		<h2 class="h1" id="cta-heading">Alla projekt börjar med ett ”Hej!”</h2>
+		<div class="cta-actions" data-reveal-part="group">
+			<button class="button" type="button" data-panel-toggle="contact" aria-controls="site-contact"
+				aria-expanded="false">Kontakta oss</button>
+			
+				<a href="/beta/tjanster/" class="button ghost">Våra tjänster</a>
+			
+		</div>
+	</div>
+</aside>
+
+</body>
+
+</html>

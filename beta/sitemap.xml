@@ -2,47 +2,41 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://aoe.studio/beta/cases/norrskog/</loc>
+    <loc>https://aoe.studio/beta/case/norrskog/</loc>
   </url><url>
-    <loc>https://aoe.studio/beta/services/varumarkesdesign/</loc>
+    <loc>https://aoe.studio/beta/tjanster/varumarkesdesign/</loc>
   </url><url>
-    <loc>https://aoe.studio/beta/cases/fyrklovern/</loc>
+    <loc>https://aoe.studio/beta/tjanster/webbdesign/</loc>
   </url><url>
-    <loc>https://aoe.studio/beta/services/webbdesign/</loc>
-  </url><url>
-    <loc>https://aoe.studio/beta/services/kampanj/</loc>
-  </url><url>
-    <loc>https://aoe.studio/beta/cases/vastkustbanan/</loc>
-  </url><url>
-    <loc>https://aoe.studio/beta/cases/saltsjo-bryggeri/</loc>
+    <loc>https://aoe.studio/beta/tjanster/kampanj/</loc>
   </url><url>
     <loc>https://aoe.studio/beta/</loc>
     <lastmod>2026-11-18T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/posts/</loc>
+    <loc>https://aoe.studio/beta/artiklar/</loc>
     <lastmod>2026-11-18T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/posts/gutenberg-sa-skoter-ni-hemsidan-sjalva/</loc>
+    <loc>https://aoe.studio/beta/artiklar/gutenberg-sa-skoter-ni-hemsidan-sjalva/</loc>
     <lastmod>2026-11-18T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/posts/wcag-2-2-vad-kraven-betyder-for-er-hemsida/</loc>
+    <loc>https://aoe.studio/beta/artiklar/wcag-2-2-vad-kraven-betyder-for-er-hemsida/</loc>
     <lastmod>2026-10-02T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/posts/en-kanal-ni-faktiskt-ager/</loc>
+    <loc>https://aoe.studio/beta/artiklar/en-kanal-ni-faktiskt-ager/</loc>
     <lastmod>2026-08-21T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/posts/en-wordpress-sajt-som-ingen-skoter/</loc>
+    <loc>https://aoe.studio/beta/artiklar/en-wordpress-sajt-som-ingen-skoter/</loc>
     <lastmod>2026-06-09T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/posts/ett-varumarke-som-gar-att-bygga-vidare-pa/</loc>
+    <loc>https://aoe.studio/beta/artiklar/ett-varumarke-som-gar-att-bygga-vidare-pa/</loc>
     <lastmod>2026-04-27T09:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://aoe.studio/beta/cases/</loc>
+    <loc>https://aoe.studio/beta/case/</loc>
   </url><url>
-    <loc>https://aoe.studio/beta/about/</loc>
+    <loc>https://aoe.studio/beta/om-oss/</loc>
   </url><url>
-    <loc>https://aoe.studio/beta/services/</loc>
+    <loc>https://aoe.studio/beta/tjanster/</loc>
   </url><url>
-    <loc>https://aoe.studio/beta/services/wordpress/</loc>
+    <loc>https://aoe.studio/beta/tjanster/wordpress/</loc>
   </url>
 </urlset>

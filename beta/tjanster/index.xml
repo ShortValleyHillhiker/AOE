@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Tjänster on AOE studio</title>
+		<link>https://aoe.studio/beta/tjanster/</link>
+		<description>Recent content in Tjänster on AOE studio</description>
+		<generator>Hugo</generator>
+		<language>sv-SE</language>
+		
+		
+		
+		
+			<atom:link href="https://aoe.studio/beta/tjanster/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Varumärkesdesign</title>
+				<link>https://aoe.studio/beta/tjanster/varumarkesdesign/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://aoe.studio/beta/tjanster/varumarkesdesign/</guid>
+				<description>&lt;p&gt;Ett varumärke är det människor förväntar sig av er innan de ens har tagit i hand.&lt;/p&gt;&#xA;&lt;p&gt;Vad ska ni vara kända för, och varför ska någon välja just er? Vi tar fram en varumärkesplattform som sätter ord på vad ni står för, vad ni lovar och vad ni väljer bort. Sedan översätter vi det till visuell identitet: logotyp, färger, typografi och mallar i verktyg ni redan har. Färger och typsnitt testas mot tillgänglighetskraven (WCAG 2.2 AA) från dag ett.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Webbdesign</title>
+				<link>https://aoe.studio/beta/tjanster/webbdesign/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://aoe.studio/beta/tjanster/webbdesign/</guid>
+				<description>&lt;p&gt;Er hemsida hinner säga hej före er.&lt;/p&gt;&#xA;&lt;p&gt;Ofta är webbplatsen det första en ny kund ser av er. Därför bygger vi snabba, säkra och tillgängliga hemsidor som känns som ert varumärke – inte som en färdig mall. Vi bygger i två storlekar: en handbyggd enskild sida när ni vill nå ut snabbt med ett tydligt budskap, eller en hel webbplattform i WordPress när ni vill sköta innehållet själva.&lt;/p&gt;&#xA;&lt;p&gt;Allt vi bygger klarar tillgänglighetskraven i WCAG 2.2 AA när vi lämnar över det. Men vad ni publicerar klockan tre en fredag får ni stå för själva.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kampanj</title>
+				<link>https://aoe.studio/beta/tjanster/kampanj/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://aoe.studio/beta/tjanster/kampanj/</guid>
+				<description>&lt;p&gt;Konsten med en bra kampanj är att få någon som inte letar efter er att ändå stanna upp.&lt;/p&gt;&#xA;&lt;p&gt;Vi tar fram reklamkampanjer och kommunikationskoncept som bygger på vad målgruppen faktiskt bryr sig om. Vi börjar i insikt och idé, och tar sedan ut budskapet i de digitala och fysiska kanaler där det gör störst nytta.&lt;/p&gt;&#xA;&lt;p&gt;Ibland blir det lekfullt, ibland lite kaxigt – men aldrig bara för att det ska se snyggt ut på en prisgala.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>WordPress</title>
+				<link>https://aoe.studio/beta/tjanster/wordpress/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://aoe.studio/beta/tjanster/wordpress/</guid>
+				<description>&lt;p&gt;Ni ska inte behöva kunna webb för att sköta er egen hemsida.&lt;/p&gt;&#xA;&lt;p&gt;Vi bygger WordPress-sajter från grunden: egna teman, egna block och mönster i Gutenberg och egna plugins för det grundläggande. Det gör sajten säker, snabb och lätt att bygga ut. Nya sidor bygger ni själva av mönster, färdiga sektioner där ni bara byter text och bild.&lt;/p&gt;&#xA;&lt;p&gt;Kan ni skriva ett mejl kan ni uppdatera hemsidan. Vill ni hellre slippa &lt;a href=&#34;https://aoe.studio/beta/tjanster/webbdesign/&#34;&gt;bygger vi en utan WordPress&lt;/a&gt; och gör ändringarna åt er.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
